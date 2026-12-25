@@ -39,10 +39,31 @@ NEGATION = re.compile(r"(?:\b(?:nie|not|never)|\wn['’]t) $", re.I)
 
 CONTEXT = re.compile(
     r"\b(?:brak|bez|zakaz|zakazuje się|zabrania się|nigdy|no|without|cannot|"
+    r"wyklucza(?:ją|my)?|(?:forbidden|prohibited) to|not (?:a|an|the)|"
+    r"no (?:[^\W\d_]+ ){1,3}(?:has|have|had)|"
     r"nie (?:ma|jest|są|było|można|wolno|będzie|został[ao]?|obecnie)|"
     r"(?:not|never|\w+n['’]t) (?:currently|yet|be|been|being|always|allowed to)) $",
     re.I,
 )
+
+DRAFT = re.compile(
+    r"\b(?:draft|provisional|preliminary|tentative|szkic(?:u|em)?|robocz[ayej]|"
+    r"wstępn[ayie])\b[^.!?;:]{0,64}$", re.I)
+COUNT = re.compile(r"\b(\d+(?:[.,]\d+)?) ([^\W\d_]+)")
+PIECES = {"sztuka", "sztuki", "sztuk"}
+EXCLUDED = re.compile(r"\b(?:nie|not) $", re.I)
+
+
+def competing_value(body, quote):
+    """Compare bare value/label pairs once per row, not once per occurrence."""
+    pair = COUNT.fullmatch(quote)
+    if not pair:
+        return False
+    value, label = pair.groups()
+    labels = PIECES if label in PIECES else {label}
+    return any(m[2] in labels and m[1] != value
+               and not EXCLUDED.search(body, max(0, m.start() - 8), m.start())
+               for m in COUNT.finditer(body))
 
 
 def splits_word(text, index):
@@ -86,6 +107,10 @@ def protected(text, numbers, units, accounting):
             prefix = MONEY.search(text, max(0, begin-4), begin)
             if prefix and text[prefix.end():begin] in ("", " ") and not splits_word(text, prefix.start()):
                 begin = prefix.start()
+            if begin < original[0]:
+                sign = begin - (2 if text[begin-1:begin] == " " else 1)
+                if sign >= 0 and text[sign] in "+−-":
+                    begin = sign
             suffix = MONEY.match(text, end + int(text[end:end+1] == " "))
             if suffix:
                 end = suffix.end()
@@ -101,7 +126,7 @@ def protected(text, numbers, units, accounting):
 
 
 def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
-             document_guard=False, strict_units=False, accounting=False):
+             document_guard=False, strict_units=False, accounting=False, review_context=False):
     if document_guard:
         strict_numbers = check_negation = whole_words = True
     # Both candidate boundaries move forward, even for overlapping matches.
@@ -113,6 +138,7 @@ def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_w
         return "missing_quote", "empty_quote"
     reason = "text_absent"
     found = False
+    draft = False
     start = body.find(quote)
     while start >= 0:
         end = start + len(quote)
@@ -136,21 +162,28 @@ def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_w
             if reason == "text_absent":
                 reason = blocked
         else:
-            if not check_negation:
+            if not check_negation and not review_context:
                 return "match", "literal_match"
-            if NEGATION.search(body, max(0, start - 8), start):
+            if check_negation and NEGATION.search(body, max(0, start - 8), start):
                 return "review_negation", "adjacent_negation"
             if document_guard and CONTEXT.search(body, max(0, start - 64), start):
                 return "review_negation", "context_marker"
+            if review_context and DRAFT.search(body, max(0, start - 80), start):
+                draft = True
             found = True
         start = body.find(quote, start + 1)
+    if draft:
+        return "review_context", "draft_marker"
+    if found and review_context and competing_value(body, quote):
+        return "review_context", "competing_value"
     return ("match", "literal_match") if found else ("missing_quote", reason)
 
 
 def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
-             document_guard=False, strict_units=False, accounting=False):
+             document_guard=False, strict_units=False, accounting=False, review_context=False):
     return diagnose(body, quote, strict_numbers, check_negation, whole_words=whole_words,
-                    document_guard=document_guard, strict_units=strict_units, accounting=accounting)[0]
+                    document_guard=document_guard, strict_units=strict_units, accounting=accounting,
+                    review_context=review_context)[0]
 
 
 def matches(body, quote, strict_numbers=False, *, whole_words=False, strict_units=False, accounting=False):
@@ -159,6 +192,8 @@ def matches(body, quote, strict_numbers=False, *, whole_words=False, strict_unit
 
 
 REASONS = {
+    "draft_marker": "A draft or provisional marker precedes the quote. Check the approved version.",
+    "competing_value": "Another value shares this label. Check which scope applies.",
     "literal_match": "The normalized quote occurs at eligible boundaries. Check the surrounding claim.",
     "text_absent": "No literal occurrence. Check the wording and document version.",
     "numeric_boundary": "The quote cuts through a number or its marker. Include the full value.",
@@ -173,7 +208,7 @@ REASONS = {
 
 
 def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False,
-           document_guard=False, strict_units=False, accounting=False, explain=False):
+           document_guard=False, strict_units=False, accounting=False, explain=False, review_context=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -197,7 +232,7 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
             else:
                 status, reason = diagnose(docs[source], quote, strict_numbers, check_negation,
                                   whole_words=whole_words, document_guard=document_guard,
-                                  strict_units=strict_units, accounting=accounting)
+                                  strict_units=strict_units, accounting=accounting, review_context=review_context)
         except (ValueError, KeyError, RecursionError):
             status = reason = "invalid_row"
         errors += status != "match"
@@ -213,6 +248,8 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--review-context", action="store_true",
+                        help="Flag draft markers and competing values for human review")
     parser.add_argument("--explain", action="store_true", help="Add reason codes and fixed guidance to JSON output")
     parser.add_argument("--strict-units", action="store_true", help="Protect selected quantities and tolerances")
     parser.add_argument("--accounting", action="store_true", help="Protect currency qualifiers and accounting parentheses")
@@ -232,7 +269,8 @@ def main():
         with args.quotes.open(encoding="utf-8-sig") as rows:
             return verify(sources, rows, args.strict_numbers, args.check_negation,
                           whole_words=args.whole_words, document_guard=args.document_guard,
-                          strict_units=args.strict_units, accounting=args.accounting, explain=args.explain)
+                          strict_units=args.strict_units, accounting=args.accounting, explain=args.explain,
+                          review_context=args.review_context)
     except (ValueError, OSError, RecursionError):
         print("Check UTF-8 files, nonempty inputs and unique source IDs.", file=sys.stderr)
         return 2

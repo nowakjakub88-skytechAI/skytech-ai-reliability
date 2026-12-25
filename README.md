@@ -108,6 +108,27 @@ Strict units protects a number and a recognized unit together, including leading
 
 Accounting protects selected dollar prefixes (CA, US, AU, NZ, HK, SG), separate codes CAD, AUD, NZD, CHF and JPY, and tight parentheses around recognized monetary amounts. Parentheses may indicate a deduction or simply punctuation. Inspect the ledger before drawing conclusions. Bare (250) is outside scope. A later intact occurrence can still match.
 
+## Context review and signed amounts (0.10.0)
+
+    skytech-quote-check --document-guard --strict-units --accounting --review-context --explain sources.json demo.jsonl
+
+With accounting enabled, keep a leading +, - or − before an extended currency prefix, including one optional space. For example, quoting only −CHF 45 from (−CHF 45) or CA$15 from -CA$15 returns missing_quote. A dash used as punctuation may look like a sign.
+
+Document Guard also checks selected prohibitions and negative subjects such as “forbidden to”, “wyklucza” and “no team member has”. These can trigger review_negation even when the phrase has another meaning.
+
+The independent --review-context flag (Python: review_context=True with classify or verify) adds review_context, counted as a failure for exit code 1. Enable it when someone can inspect the document. For example:
+
+| Source | Quote | Reason |
+|---|---|---|
+| Draft fee is 15 EUR. Agreed fee is 12 EUR. | 15 EUR | draft_marker |
+| Local 6 GBP. Overseas 9 GBP. | 6 GBP | competing_value |
+
+Selected draft markers within 64 characters before an eligible occurrence trigger review unless separated by . ! ? ; or a colon. A bare unsigned number followed by one alphabetic label also triggers review if a differently written number shares that label anywhere in the document. Labels are case sensitive, with sztuka, sztuki and sztuk grouped together. Alternatives immediately preceded by “not” or “nie” are skipped. This is a text heuristic. It can miss complex units or flag unrelated amounts and equivalent decimals. Negation review takes precedence over draft cues, then competing values. No claim is supplied to the checker.
+
+### Regression notes
+
+After inspecting the synthetic 50-row set we used its errors to design these rules. Of 20 rejection labels, 7 still matched in 0.9.0 with Document Guard, strict units and accounting. In 0.10.0 that drops to 4, then 0 with context review. The seven go to human review. All 20 positive examples still match, but 8 of 10 review labels still match too. On the 250-row set one rejection still matches and 15 positives remain blocked with all four flags. On 60 accounting examples the first three flags agree with all 60 labels. Adding context review flags one valid amount in a list. These are development checks, not independent estimates of accuracy.
+
 ## Explain a verdict (0.9.0)
 
 ```sh
@@ -127,6 +148,7 @@ Use `reason` for routing and `explanation` for display. The messages are fixed s
 | match | literal_match |
 | missing_quote | text_absent, numeric_boundary, word_boundary, quantity_boundary, monetary_boundary |
 | review_negation | adjacent_negation, context_marker |
+| review_context | draft_marker, competing_value |
 | unknown_source | unknown_source |
 | invalid_row | invalid_row |
 
