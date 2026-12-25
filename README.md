@@ -9,6 +9,21 @@ Check whether a quotation from a retrieval-augmented generation (RAG) pipeline o
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
+## Open an offline audit report (0.11.0)
+
+    python check.py --document-guard --strict-units --accounting --review-context --html-report audit.html sources.json demo.jsonl
+
+Open the new HTML file locally after exit 0 or 1. Select an outcome to filter by physical JSONL line number. Reasons are always included in HTML. Add --explain to include them in stdout as well. The report uses no JavaScript or remote assets. Filtering requires a browser with CSS :has() support. Printing includes every line.
+
+| Group | Next step |
+|---|---|
+| Matched | Verify that the passage supports the claim in context. |
+| Review | Inspect nearby restrictions, document versions and competing values. |
+| Unmatched | Check the original wording, number boundaries and units. |
+| Input issues | Repair invalid rows or unknown source IDs and rerun. |
+
+Use a fresh .html path on a local filesystem supporting hard links. The command stages results on disk and links the finished file without overwriting an existing path. On exit 2 discard stdout and ignore any existing report. Report creation needs temporary disk space. The report omits quotes, paths, source text and IDs. Treat line numbers, counts and diagnostic categories as potentially sensitive.
+
 ## Install from a checkout
 
 From the repository root in an activated virtual environment:
