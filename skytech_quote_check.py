@@ -245,7 +245,8 @@ REASONS = {
 
 
 def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False,
-           document_guard=False, strict_units=False, accounting=False, explain=False, review_context=False):
+           document_guard=False, strict_units=False, accounting=False, explain=False, review_context=False,
+           report=None):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -278,6 +279,8 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
         except (ValueError, KeyError, RecursionError):
             status = reason = "invalid_row"
         errors += status != "match"
+        if report is not None:
+            report.add(row_number, status, reason, REASONS[reason])
         result = {"line": row_number, "status": status}
         if explain:
             result.update(reason=reason, explanation=REASONS[reason])
@@ -290,6 +293,8 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--html-report", type=Path, metavar="NEW.html",
+                        help="Save a standalone offline report to a new HTML file")
     parser.add_argument("--review-context", action="store_true",
                         help="Flag draft markers and competing values for human review")
     parser.add_argument("--explain", action="store_true", help="Add reason codes and fixed guidance to JSON output")
@@ -306,15 +311,35 @@ def main():
     parser.add_argument("sources", type=Path)
     parser.add_argument("quotes", type=Path)
     args = parser.parse_args()
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        report = None
+        if args.html_report is not None:
+            from skytech_report import Report
+            try:
+                report = stack.enter_context(Report(args))
+            except (ValueError, OSError):
+                print("Choose a new .html file in a writable directory.", file=sys.stderr)
+                return 2
+        return run_check(args, report)
+
+
+def run_check(args, report):
     try:
         sources = json.loads(args.sources.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
         with args.quotes.open(encoding="utf-8-sig") as rows:
-            return verify(sources, rows, args.strict_numbers, args.check_negation,
+            code = verify(sources, rows, args.strict_numbers, args.check_negation,
                           whole_words=args.whole_words, document_guard=args.document_guard,
                           strict_units=args.strict_units, accounting=args.accounting, explain=args.explain,
-                          review_context=args.review_context)
+                          review_context=args.review_context, report=report)
+        if report is not None:
+            sys.stdout.flush()
+            report.save()
+        return code
     except (ValueError, OSError, RecursionError):
         print("Check UTF-8 files, nonempty inputs and unique source IDs.", file=sys.stderr)
+        if report is not None:
+            print("No new report saved. Check output location and hard-link support.", file=sys.stderr)
         return 2
 
 

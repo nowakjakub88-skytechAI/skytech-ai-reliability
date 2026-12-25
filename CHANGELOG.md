@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.11.0
+
+- Add optional --html-report NEW.html with four outcome filters, fixed guidance and print styles. No new runtime dependencies. Existing output paths are refused.
+
 ## 0.10.1
 
 - Skip numeric scanning for absent text and reuse a bounded, lazy span index within a verification batch. Keep status and reason precedence unchanged.
