@@ -63,6 +63,31 @@ Use --whole-words to reject "paid" inside "unpaid" or "19 m" inside "19 mm". Bot
 
 Strict numeric mode also keeps compact exponents together. Quoting "3 zł" from "1e3 zł" fails. Signed exponents such as "2.4E-5" are covered. This checks boundaries only. It does not evaluate expressions, validate numeric syntax or recognize spaced exponents.
 
+## Document Guard (0.7.0)
+
+    skytech-quote-check --document-guard sources.json demo.jsonl
+
+This preset activates strict numbers, whole words, adjacent negation and extra Polish and English phrases. In Python use classify(body, quote, document_guard=True) with normalized text. The preset also works with verify, which normalizes input.
+
+| Source | Quote | Guard status |
+|---|---|---|
+| The unit is not currently certified. | certified | review_negation |
+| Brak potwierdzenia odbioru. | potwierdzenia odbioru | review_negation |
+| Brak potwierdzenia odbioru. | Brak potwierdzenia odbioru | match |
+
+Review the original passage for each review_negation result. One flagged occurrence is enough for exit code 1. The rule checks a limited list of phrases ending immediately before the quote. It can miss longer clauses and can flag harmless expressions such as “no doubt”. It never evaluates the author's claim.
+
+### Evaluation notes
+
+We compared the three previous flags together against Document Guard on two synthetic PL/EN sets. The first informed rule design. We checked the second after writing the rules. Labels are author judgments. The CLI received only documents and quotes.
+
+| Set | Distorted quotes still matching, prior → guard | Faithful quotes matching, prior → guard |
+|---|---|---|
+| Development (250) | 14 → 8 of 86 | 110 → 110 of 125 |
+| Separate check (50) | 10 → 10 of 20 | 20 → 20 of 20 |
+
+One ambiguous quote in each set moved to review. The separate check showed no improvement on distorted quotes. These internal cases are distinct from the 24 public fixtures. Do not extrapolate to production traffic.
+
 ## Limits
 
 Default substring matching can match "paid" inside "unpaid". Inspect the complete source before relying on payment status or amounts.
