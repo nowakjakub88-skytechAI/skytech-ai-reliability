@@ -6,6 +6,29 @@ from check import unique, verify, matches
 
 
 class Checks(unittest.TestCase):
+    def test_numeric_boundaries(self):
+        cases = [
+            ("1,5 kg", "5 kg"), ("12 500 zł", "500 zł"),
+            ("25.12.2026", "12.2026"), ("-5%", "5%"), ("10%", "10"),
+            ("−5%", "5%"), ("USD 250", "250"), ("€12.50", "€12"),
+            ("1,234.50 EUR", "1,234.50"), ("12:30", "12"),
+            ("2026-12-25", "12-25"), ("+8 %", "8 %"),
+        ]
+        for body, quote in cases:
+            with self.subTest(body=body):
+                self.assertTrue(matches(body, quote))
+                self.assertFalse(matches(body, quote, True))
+                self.assertTrue(matches(body, body, True))
+
+    def test_later_valid_number(self):
+        self.assertTrue(matches("1,5 kg lub 5 kg", "5 kg", True))
+        self.assertTrue(matches("10% lub 10.", "10", True))
+
+    def test_normalized_currency(self):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(verify({"a": "12\u00a0500 zł"},
+                                    ['{"source":"a","quote":"500 zł"}'], True), 1)
+
     def test_shortened_number(self):
         self.run_case('{"source":"a","quote":"4 dni"}', "missing_quote")
         self.assertFalse(matches("14 dni", "1"))

@@ -1,4 +1,4 @@
-# rag-quote-check
+# SKYTECH AI Reliability · RAG Quote Check
 
 Check whether a quotation from a retrieval-augmented generation (RAG) pipeline occurs in the document it cites. Offline Python CLI with no dependencies, API calls or model downloads.
 
@@ -15,10 +15,25 @@ Export a trusted snapshot independently of the model. Use UTF-8 JSON mapping uni
 
 The CLI emits one JSON result per nonblank line on stdout and counts on stderr. No source text is printed. Exit 0 means every quote matched, 1 means at least one row failed, 2 means the input could not be processed. Discard partial output on exit 2. Compare results across pipeline versions with the same snapshot.
 
+## Strict numeric boundaries (0.2.0)
+
+    python check.py --strict-numbers sources.json demo.jsonl
+
+Use the flag for quoted prices, dates and percentages. It rejects fragments of common numeric expressions while preserving the original matching mode by default.
+
+| Document | Quote | Default | Strict |
+|---|---|---|---|
+| 12 500 zł | 500 zł | match | missing_quote |
+| 1,5 kg | 5 kg | match | missing_quote |
+| −5% | 5% | match | missing_quote |
+| 25.12.2026 | 25.12.2026 | match | match |
+
+Supported markers include PLN, zł, EUR, USD, GBP, $, €, £, % and ‰. The heuristic treats punctuation between digits and spaces before three-digit groups as numeric separators. Adjacent list items or ranges may therefore be grouped. It does not parse dates, convert units, recognize every currency or handle accounting negatives in parentheses. A later complete occurrence can still match.
+
 ## Limits
 
 IDs are exact. Matching uses a case-sensitive substring after Unicode NFC normalization and whitespace folding. Matches that split consecutive digits are rejected, so "4 dni" fails against "14 dni". Separators can still mislead, e.g. "5 kg" inside "1,5 kg". A quote can omit a negation or distort context. Review full passages manually. This does not verify claims, paraphrases, completeness, access rights or document authenticity.
 
 ## Contributing
 
-Reproduce the issue with synthetic inputs, expected and actual output and Python version. Include a regression test with changes. Never attach real documents or credentials. A useful next improvement is optional number-boundary checking across decimal and date formats.
+Reproduce the issue with synthetic inputs, expected and actual output and Python version. Include a regression test with changes. Never attach real documents or credentials.

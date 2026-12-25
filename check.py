@@ -1,6 +1,7 @@
 """Verify RAG quotes against a separate, trusted source snapshot."""
 import argparse
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -21,19 +22,39 @@ def clean(value):
     return " ".join(unicodedata.normalize("NFC", value).split())
 
 
-def matches(body, quote):
+UNIT = r"(?:PLN|EUR|USD|GBP|zł|[$€£%‰])"
+SIGN = r"[+−-] ?"
+NUMBER = re.compile(
+    rf"(?:{SIGN})?(?:{UNIT} ?)?(?:{SIGN})?"
+    r"\d+(?:(?:[.,:/−–-]\d+)|(?: \d{3}(?!\d)))*"
+    rf"(?: ?{UNIT}(?![a-zA-Z]))?",
+    re.IGNORECASE,
+)
+
+
+def matches(body, quote, strict_numbers=False):
+    # Both candidate boundaries move forward, even for overlapping matches.
+    starts = NUMBER.finditer(body) if strict_numbers else iter(())
+    ends = NUMBER.finditer(body) if strict_numbers else iter(())
+    first, last = next(starts, None), next(ends, None)
     start = body.find(quote)
     while start >= 0:
         end = start + len(quote)
         left = start > 0 and quote[0].isdigit() and body[start-1].isdigit()
         right = end < len(body) and quote[-1].isdigit() and body[end].isdigit()
+        while first and first.end() <= start:
+            first = next(starts, None)
+        while last and last.end() <= end:
+            last = next(ends, None)
+        left = left or (first and first.start() < start)
+        right = right or (last and last.start() < end)
         if not left and not right:
             return True
         start = body.find(quote, start + 1)
     return False
 
 
-def verify(sources, rows):
+def verify(sources, rows, strict_numbers=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -54,7 +75,7 @@ def verify(sources, rows):
             quote = clean(row["quote"])
             if source not in docs:
                 status = "unknown_source"
-            elif matches(docs[source], quote):
+            elif matches(docs[source], quote, strict_numbers):
                 status = "match"
             else:
                 status = "missing_quote"
@@ -70,13 +91,15 @@ def verify(sources, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict-numbers", action="store_true",
+                        help="Reject quotes cutting through common numeric expressions")
     parser.add_argument("sources", type=Path)
     parser.add_argument("quotes", type=Path)
     args = parser.parse_args()
     try:
         sources = json.loads(args.sources.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
         with args.quotes.open(encoding="utf-8-sig") as rows:
-            return verify(sources, rows)
+            return verify(sources, rows, args.strict_numbers)
     except (ValueError, OSError, RecursionError):
         print("Check UTF-8 files, nonempty inputs and unique source IDs.", file=sys.stderr)
         return 2
