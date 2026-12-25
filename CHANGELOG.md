@@ -2,6 +2,11 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.10.1
+
+- Skip numeric scanning for absent text and reuse a bounded, lazy span index within a verification batch. Keep status and reason precedence unchanged.
+- Document ambiguous typography, table boundaries and the limits of literal evidence.
+
 ## 0.10.0
 
 - Fix dropped signs and parentheses on extended currency prefixes with --accounting.

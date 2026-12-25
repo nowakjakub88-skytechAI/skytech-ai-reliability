@@ -1,5 +1,7 @@
 """Verify RAG quotes against a separate, trusted source snapshot."""
 import argparse
+from bisect import bisect_right
+from itertools import islice
 import json
 import re
 import sys
@@ -125,21 +127,56 @@ def protected(text, numbers, units, accounting):
             yield begin, end, reason
 
 
+class _SpanIndex:
+    """Lazy prefix shared by both cursors and consecutive rows for one source."""
+    LIMIT = 32768
+
+    def __init__(self, *args):
+        self.args = args
+        self.stream = protected(*args)
+        self.spans = []
+        self.ends = []
+
+    def after(self, position):
+        # Prefix maxima retain the first eligible span in scan order even
+        # for nested or overlapping ranges with non-monotone end positions.
+        index = bisect_right(self.ends, position)
+        while True:
+            if index == len(self.spans):
+                if self.stream is None:
+                    return
+                if index == self.LIMIT:
+                    # Stream overflow independently without growing the cache.
+                    yield from islice(protected(*self.args), index, None)
+                    return
+                span = next(self.stream, None)
+                if span is None:
+                    self.stream = None
+                    return
+                self.spans.append(span)
+                self.ends.append(max(self.ends[-1], span[1]) if index else span[1])
+            yield self.spans[index]
+            index += 1
+
+
 def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
-             document_guard=False, strict_units=False, accounting=False, review_context=False):
+             document_guard=False, strict_units=False, accounting=False, review_context=False,
+             _index=None):
     if document_guard:
         strict_numbers = check_negation = whole_words = True
-    # Both candidate boundaries move forward, even for overlapping matches.
-    active = strict_numbers or strict_units or accounting
-    starts = protected(body, strict_numbers, strict_units, accounting) if active else iter(())
-    ends = protected(body, strict_numbers, strict_units, accounting) if active else iter(())
-    first, last = next(starts, None), next(ends, None)
     if not quote:
         return "missing_quote", "empty_quote"
+    start = body.find(quote)
+    if start < 0:
+        return "missing_quote", "text_absent"
+    first = last = None
+    if strict_numbers or strict_units or accounting:
+        index = _index or _SpanIndex(body, strict_numbers, strict_units, accounting)
+        starts, ends = index.after(start), index.after(start + len(quote))
+        first, last = next(starts, None), next(ends, None)
     reason = "text_absent"
     found = False
     draft = False
-    start = body.find(quote)
     while start >= 0:
         end = start + len(quote)
         left = start > 0 and quote[0].isdigit() and body[start-1].isdigit()
@@ -216,6 +253,7 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
         clean(key)
         docs[key] = clean(body)
     count = errors = 0
+    cached_source = index = None
     for row_number, line in enumerate(rows, 1):
         if not line.strip():
             continue
@@ -230,9 +268,13 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
             if source not in docs:
                 status = reason = "unknown_source"
             else:
+                if source != cached_source and (strict_numbers or document_guard or strict_units or accounting):
+                    index = _SpanIndex(docs[source], strict_numbers or document_guard, strict_units, accounting)
+                    cached_source = source
                 status, reason = diagnose(docs[source], quote, strict_numbers, check_negation,
                                   whole_words=whole_words, document_guard=document_guard,
-                                  strict_units=strict_units, accounting=accounting, review_context=review_context)
+                                  strict_units=strict_units, accounting=accounting, review_context=review_context,
+                                  _index=index)
         except (ValueError, KeyError, RecursionError):
             status = reason = "invalid_row"
         errors += status != "match"
