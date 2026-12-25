@@ -28,7 +28,7 @@ SUFFIX = rf"(?:[%‰]|{CURRENCY}(?![a-zA-Z]))"
 SIGN = r"[+−-] ?"
 NUMBER = re.compile(
     rf"(?:{SIGN})?(?:{UNIT} ?)?(?:{SIGN})?"
-    r"\d+(?:(?:[.,:/−–-]\d+)|(?: \d{3}(?!\d)))*"
+    r"\d+(?:(?:[.,:/−–-]\d+)|(?: \d{3}(?!\d))|(?:[eE][+−-]?\d+))*"
     rf"(?: ?{SUFFIX})?",
     re.IGNORECASE,
 )
@@ -37,7 +37,14 @@ NUMBER = re.compile(
 NEGATION = re.compile(r"(?:\b(?:nie|not|never)|\wn['’]t) $", re.I)
 
 
-def classify(body, quote, strict_numbers=False, check_negation=False):
+def splits_word(text, index):
+    if not 0 < index < len(text):
+        return False
+    return all(c.isalnum() or c == "_" or unicodedata.category(c).startswith("M")
+               for c in text[index-1:index+1])
+
+
+def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False):
     # Both candidate boundaries move forward, even for overlapping matches.
     starts = NUMBER.finditer(body) if strict_numbers else iter(())
     ends = NUMBER.finditer(body) if strict_numbers else iter(())
@@ -56,7 +63,9 @@ def classify(body, quote, strict_numbers=False, check_negation=False):
             last = next(ends, None)
         left = left or (first and first.start() < start)
         right = right or (last and last.start() < end)
-        if not left and not right:
+        if not left and not right and not (
+            whole_words and (splits_word(body, start) or splits_word(body, end))
+        ):
             if not check_negation:
                 return "match"
             if NEGATION.search(body, max(0, start - 8), start):
@@ -66,11 +75,11 @@ def classify(body, quote, strict_numbers=False, check_negation=False):
     return "match" if found else "missing_quote"
 
 
-def matches(body, quote, strict_numbers=False):
-    return classify(body, quote, strict_numbers) == "match"
+def matches(body, quote, strict_numbers=False, *, whole_words=False):
+    return classify(body, quote, strict_numbers, whole_words=whole_words) == "match"
 
 
-def verify(sources, rows, strict_numbers=False, check_negation=False):
+def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -92,7 +101,8 @@ def verify(sources, rows, strict_numbers=False, check_negation=False):
             if source not in docs:
                 status = "unknown_source"
             else:
-                status = classify(docs[source], quote, strict_numbers, check_negation)
+                status = classify(docs[source], quote, strict_numbers, check_negation,
+                                  whole_words=whole_words)
         except (ValueError, KeyError, RecursionError):
             status = "invalid_row"
         errors += status != "match"
@@ -105,6 +115,8 @@ def verify(sources, rows, strict_numbers=False, check_negation=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--whole-words", action="store_true",
+                        help="Reject matches that split a word or identifier")
     parser.add_argument("--check-negation", action="store_true",
                         help="Flag quotes immediately following selected negations")
     parser.add_argument("--strict-numbers", action="store_true",
@@ -115,7 +127,8 @@ def main():
     try:
         sources = json.loads(args.sources.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
         with args.quotes.open(encoding="utf-8-sig") as rows:
-            return verify(sources, rows, args.strict_numbers, args.check_negation)
+            return verify(sources, rows, args.strict_numbers, args.check_negation,
+                          whole_words=args.whole_words)
     except (ValueError, OSError, RecursionError):
         print("Check UTF-8 files, nonempty inputs and unique source IDs.", file=sys.stderr)
         return 2

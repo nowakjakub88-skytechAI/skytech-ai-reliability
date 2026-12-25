@@ -2,6 +2,11 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.6.0
+
+- Add optional --whole-words for word and identifier boundaries (JOSS-01-001).
+- Extend --strict-numbers to compact scientific notation (JOSS-01-003). Partial exponent quotes previously accepted may now return missing_quote.
+
 ## 0.5.1
 
 - Fix JOSS-01-002. In strict numeric mode a percentage or per mille sign stays attached to the value even when immediately followed by letters. Default matching remains unchanged.
