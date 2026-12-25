@@ -9,6 +9,46 @@ Check whether a quotation from a retrieval-augmented generation (RAG) pipeline o
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
+## Check pull requests with GitHub Actions (0.12.0)
+
+Save this as `.github/workflows/quotes.yml` in the consuming repository. Supply a trusted `sources.json` snapshot and a `quotes.jsonl` file using the formats below. For a passing smoke test copy this project's sources.json and examples/valid.jsonl, renaming the latter to quotes.jsonl. Keep real confidential data out of public repositories.
+
+```yaml
+name: Quote audit
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: nowakjakub88-skytechAI/skytech-ai-reliability@fbb87dc8a9b09bb8c503ec60fd076ca421e25940
+        id: audit
+        with:
+          sources: sources.json
+          quotes: quotes.jsonl
+          profile: document
+```
+
+The action runs the checker directly with Bash and Python 3.10+ on Linux. No pip install or model key is needed. The runner must be able to fetch the pinned actions. Use regular files inside the workspace with relative paths. For consequential checks, protect the source snapshot and workflow from unreviewed changes. A pull request that changes both the quote and its reference can pass.
+
+| Profile | Equivalent CLI options |
+|---|---|
+| literal | CLI defaults |
+| document (action default) | --document-guard --strict-units --accounting |
+| context | document options plus --review-context |
+
+The step passes only when every row matches. A completed check writes counts to `steps.audit.outputs.checked` and `steps.audit.outputs.flagged`. The job summary lists up to ten flagged physical lines with statuses and reason codes. Counts include every nonblank row. Input filenames are workflow parameters and can appear in runner logs. The summary omits quotes, source IDs and document text.
+
+Any review or failed row returns exit 1. Incomplete input processing returns exit 2 without a partial result summary or counts. Treat missing outputs as an incomplete check. A green check establishes literal coverage only. Configure a required status check in your repository settings if you want to enforce it before merging.
+
 ## Open an offline audit report (0.11.0)
 
     python check.py --document-guard --strict-units --accounting --review-context --html-report audit.html sources.json demo.jsonl
