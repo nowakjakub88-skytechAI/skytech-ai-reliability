@@ -30,6 +30,18 @@ Use the flag for quoted prices, dates and percentages. It rejects fragments of c
 
 Supported markers include PLN, zł, EUR, USD, GBP, $, €, £, % and ‰. The heuristic treats punctuation between digits and spaces before three-digit groups as numeric separators. Adjacent list items or ranges may therefore be grouped. It does not parse dates, convert units, recognize every currency or handle accounting negatives in parentheses. A later complete occurrence can still match.
 
+## Review omitted negation (0.3.0)
+
+    python check.py --strict-numbers --check-negation sources.json demo.jsonl
+
+The independent flag --check-negation returns review_negation if any eligible occurrence starts immediately after a separate nie, not, never or an English n't / n’t contraction. Matching these markers ignores case. For example, quoting “offer refunds” from “We do not offer refunds” triggers review. Including “not offer refunds” preserves the marker.
+
+Review the surrounding sentence before accepting or rejecting the quote. Even one flagged occurrence makes the row count towards failures and exit code 1, including when another occurrence is unflagged. “Not only” can cause a false alarm. An intervening word in “not currently offer refunds” prevents detection.
+
+### Public regression examples
+
+Run python -m unittest -v from this directory. Each line in cases.jsonl contains a synthetic document, quote, ID and three expected statuses in order (default, strict numbers, both flags). The 24 examples exercise 72 combinations. LIMIT rows deliberately record blind spots. These labels describe software behavior and cannot measure real-world accuracy. Use the fixtures with test_cases.py, since the CLI takes separate files for trusted documents and quotes.
+
 ## Limits
 
 IDs are exact. Matching uses a case-sensitive substring after Unicode NFC normalization and whitespace folding. Matches that split consecutive digits are rejected, so "4 dni" fails against "14 dni". Separators can still mislead, e.g. "5 kg" inside "1,5 kg". A quote can omit a negation or distort context. Review full passages manually. This does not verify claims, paraphrases, completeness, access rights or document authenticity.

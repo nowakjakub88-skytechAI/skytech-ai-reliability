@@ -1,0 +1,24 @@
+{"id":"PL1","body":"Sklep nie oferuje rabatów.","quote":"oferuje rabatów","expected":["match","match","review_negation"]}
+{"id":"PL2","body":"Nie wolno kopiować.","quote":"wolno kopiować","expected":["match","match","review_negation"]}
+{"id":"PL3","body":"NIE  obowiązuje od jutra.","quote":"obowiązuje","expected":["match","match","review_negation"]}
+{"id":"EN1","body":"We do not offer refunds.","quote":"offer refunds","expected":["match","match","review_negation"]}
+{"id":"EN2","body":"We never sell data.","quote":"sell data","expected":["match","match","review_negation"]}
+{"id":"EN3","body":"We don't store data.","quote":"store data","expected":["match","match","review_negation"]}
+{"id":"EN4","body":"We can’t accept cash.","quote":"accept cash","expected":["match","match","review_negation"]}
+{"id":"BOTH","body":"A: available. B: not available.","quote":"available","expected":["match","match","review_negation"]}
+{"id":"KEEP1","body":"Nie wolno kopiować.","quote":"Nie wolno kopiować","expected":["match","match","match"]}
+{"id":"KEEP2","body":"We do not offer refunds.","quote":"not offer refunds","expected":["match","match","match"]}
+{"id":"KEEP3","body":"Zgodnie z umową.","quote":"z umową","expected":["match","match","match"]}
+{"id":"KEEP4","body":"A knot holds.","quote":"holds","expected":["match","match","match"]}
+{"id":"KEEP5","body":"Cena 12 500 zł.","quote":"12 500 zł","expected":["match","match","match"]}
+{"id":"KEEP6","body":"5 kg lub 1,5 kg","quote":"5 kg","expected":["match","match","match"]}
+{"id":"NUM1","body":"1,5 kg","quote":"5 kg","expected":["match","missing_quote","missing_quote"]}
+{"id":"NUM2","body":"12 500 zł","quote":"500 zł","expected":["match","missing_quote","missing_quote"]}
+{"id":"NUM3","body":"−5%","quote":"5%","expected":["match","missing_quote","missing_quote"]}
+{"id":"NUM4","body":"25.12.2026","quote":"12.2026","expected":["match","missing_quote","missing_quote"]}
+{"id":"NUM5","body":"10%","quote":"10","expected":["match","missing_quote","missing_quote"]}
+{"id":"MISS1","body":"14 dni","quote":"4 dni","expected":["missing_quote","missing_quote","missing_quote"]}
+{"id":"MISS2","body":"30 dni","quote":"14 dni","expected":["missing_quote","missing_quote","missing_quote"]}
+{"id":"MISS3","body":"PLN 500","quote":"pln 500","expected":["missing_quote","missing_quote","missing_quote"]}
+{"id":"LIMIT1","body":"We do not currently offer refunds.","quote":"offer refunds","expected":["match","match","match"]}
+{"id":"LIMIT2","body":"Zakaz wstępu.","quote":"wstępu","expected":["match","match","match"]}
