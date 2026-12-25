@@ -1,0 +1,31 @@
+name: SKYTECH Quote Check
+description: Check JSONL quotations against a local source snapshot and summarize findings.
+inputs:
+  sources:
+    description: Workspace-relative path to the JSON source snapshot
+    required: true
+  quotes:
+    description: Workspace-relative path to the JSONL quotations
+    required: true
+  profile:
+    description: One of literal, document, or context
+    required: false
+    default: document
+outputs:
+  checked:
+    description: Nonblank rows in a completed check
+    value: ${{ steps.audit.outputs.checked }}
+  flagged:
+    description: Rows requiring attention in a completed check
+    value: ${{ steps.audit.outputs.flagged }}
+runs:
+  using: composite
+  steps:
+    - name: Check quotations
+      id: audit
+      shell: bash
+      env:
+        SKYTECH_SOURCES: ${{ inputs.sources }}
+        SKYTECH_QUOTES: ${{ inputs.quotes }}
+        SKYTECH_PROFILE: ${{ inputs.profile }}
+      run: python -I -S -B "$GITHUB_ACTION_PATH/skytech_ci.py"

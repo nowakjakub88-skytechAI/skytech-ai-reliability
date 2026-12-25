@@ -27,3 +27,17 @@ jobs:
         run: |
           python -m pip install --no-deps .
           skytech-quote-check --help
+      - name: Exercise local composite action
+        id: quotes
+        uses: ./
+        with:
+          sources: sources.json
+          quotes: examples/valid.jsonl
+          profile: context
+      - name: Check action outputs
+        env:
+          CHECKED: ${{ steps.quotes.outputs.checked }}
+          FLAGGED: ${{ steps.quotes.outputs.flagged }}
+        run: |
+          test "$CHECKED" = 2
+          test "$FLAGGED" = 0
