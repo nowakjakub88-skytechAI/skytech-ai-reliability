@@ -9,6 +9,16 @@ Check whether a quotation from a retrieval-augmented generation (RAG) pipeline o
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
+## Install from a checkout
+
+From the repository root in an activated virtual environment:
+
+    python -m pip install .
+    skytech-quote-check --help
+    skytech-quote-check --strict-numbers --check-negation sources.json demo.jsonl
+
+Installation may download build tools. Runtime is offline. The sample files live in the repository. Pass paths to your own files when working elsewhere. To install on a disconnected machine, build a wheel first with python -m pip wheel --no-deps . -w dist and transfer the wheel. Install it with python -m pip install --no-index --no-deps followed by the wheel path.
+
 ## Use your own data
 
 Export a trusted snapshot independently of the model. Use UTF-8 JSON mapping unique, versioned document IDs to extracted text. Export one JSON object per line from the pipeline with string fields "source" and "quote". See the two sample files. Keep private data outside the repository.
