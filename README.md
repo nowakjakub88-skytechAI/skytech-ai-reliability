@@ -108,6 +108,30 @@ Strict units protects a number and a recognized unit together, including leading
 
 Accounting protects selected dollar prefixes (CA, US, AU, NZ, HK, SG), separate codes CAD, AUD, NZD, CHF and JPY, and tight parentheses around recognized monetary amounts. Parentheses may indicate a deduction or simply punctuation. Inspect the ledger before drawing conclusions. Bare (250) is outside scope. A later intact occurrence can still match.
 
+## Explain a verdict (0.9.0)
+
+```sh
+skytech-quote-check --document-guard --strict-units --accounting --explain sources.json demo.jsonl
+```
+
+For example, quoting only `25` from `25 kg` with these options produces:
+
+```json
+{"line": 1, "status": "missing_quote", "reason": "quantity_boundary", "explanation": "The quote splits a measurement. Include the unit and tolerance."}
+```
+
+Use `reason` for routing and `explanation` for display. The messages are fixed strings. They do not echo source IDs, passages or quotes. The flag adds no checks on its own.
+
+| Status | Possible reasons |
+|---|---|
+| match | literal_match |
+| missing_quote | text_absent, numeric_boundary, word_boundary, quantity_boundary, monetary_boundary |
+| review_negation | adjacent_negation, context_marker |
+| unknown_source | unknown_source |
+| invalid_row | invalid_row |
+
+If every occurrence is blocked, the first blocked occurrence supplies the reason. An eligible occurrence overrides a blocked one. With negation checks enabled, any eligible occurrence flagged for review takes priority over a plain match. A match alone cannot establish that the claim is true. On exit code 2 discard all output, including any earlier lines.
+
 ## Limits
 
 Default substring matching can match "paid" inside "unpaid". Inspect the complete source before relying on payment status or amounts.

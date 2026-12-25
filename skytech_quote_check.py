@@ -63,6 +63,7 @@ def protected(text, numbers, units, accounting):
     previous = None
     for token in NUMBER.finditer(text):
         begin, end = token.span()
+        reason = "numeric_boundary"
         if units:
             suffix = UNIT_END.match(text, end)
             if suffix:
@@ -76,7 +77,9 @@ def protected(text, numbers, units, accounting):
                         if previous and sign - previous.end() in (0, 1) and not text[previous.end():sign].strip():
                             begin = previous.start()
                     end = stop
+                    reason = "quantity_boundary"
         if accounting:
+            original = begin, end
             if text[begin] == "$" and begin >= 2 and MONEY.fullmatch(text[begin-2:begin+1]):
                 if begin == 2 or not splits_word(text, begin-2):
                     begin -= 2
@@ -90,12 +93,14 @@ def protected(text, numbers, units, accounting):
                     and MONEY_MARK.search(text, begin, end)):
                 begin -= 1
                 end += 1
+            if original != (begin, end):
+                reason = "monetary_boundary"
         previous = token
         if numbers or (begin, end) != token.span():
-            yield begin, end
+            yield begin, end, reason
 
 
-def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
+def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
              document_guard=False, strict_units=False, accounting=False):
     if document_guard:
         strict_numbers = check_negation = whole_words = True
@@ -105,7 +110,8 @@ def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_w
     ends = protected(body, strict_numbers, strict_units, accounting) if active else iter(())
     first, last = next(starts, None), next(ends, None)
     if not quote:
-        return "missing_quote"
+        return "missing_quote", "empty_quote"
+    reason = "text_absent"
     found = False
     start = body.find(quote)
     while start >= 0:
@@ -116,20 +122,35 @@ def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_w
             first = next(starts, None)
         while last and last[1] <= end:
             last = next(ends, None)
-        left = left or (first and first[0] < start)
-        right = right or (last and last[0] < end)
-        if not left and not right and not (
-            whole_words and (splits_word(body, start) or splits_word(body, end))
-        ):
+        if first and first[0] < start:
+            blocked = first[2]
+        elif last and last[0] < end:
+            blocked = last[2]
+        elif left or right:
+            blocked = "numeric_boundary"
+        elif whole_words and (splits_word(body, start) or splits_word(body, end)):
+            blocked = "word_boundary"
+        else:
+            blocked = None
+        if blocked:
+            if reason == "text_absent":
+                reason = blocked
+        else:
             if not check_negation:
-                return "match"
+                return "match", "literal_match"
             if NEGATION.search(body, max(0, start - 8), start):
-                return "review_negation"
+                return "review_negation", "adjacent_negation"
             if document_guard and CONTEXT.search(body, max(0, start - 64), start):
-                return "review_negation"
+                return "review_negation", "context_marker"
             found = True
         start = body.find(quote, start + 1)
-    return "match" if found else "missing_quote"
+    return ("match", "literal_match") if found else ("missing_quote", reason)
+
+
+def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
+             document_guard=False, strict_units=False, accounting=False):
+    return diagnose(body, quote, strict_numbers, check_negation, whole_words=whole_words,
+                    document_guard=document_guard, strict_units=strict_units, accounting=accounting)[0]
 
 
 def matches(body, quote, strict_numbers=False, *, whole_words=False, strict_units=False, accounting=False):
@@ -137,8 +158,22 @@ def matches(body, quote, strict_numbers=False, *, whole_words=False, strict_unit
                     strict_units=strict_units, accounting=accounting) == "match"
 
 
+REASONS = {
+    "literal_match": "The normalized quote occurs at eligible boundaries. Check the surrounding claim.",
+    "text_absent": "No literal occurrence. Check the wording and document version.",
+    "numeric_boundary": "The quote cuts through a number or its marker. Include the full value.",
+    "quantity_boundary": "The quote splits a measurement. Include the unit and tolerance.",
+    "monetary_boundary": "The quote splits a monetary amount. Check currency and parentheses.",
+    "word_boundary": "The quote splits a word or identifier. Include the complete term.",
+    "adjacent_negation": "A negation precedes the quote. Review the full sentence.",
+    "context_marker": "A possible restriction precedes the quote. Review its scope.",
+    "unknown_source": "Source ID absent from the snapshot. Check the exact ID.",
+    "invalid_row": "Check JSON syntax, unique keys and nonempty source and quote strings.",
+}
+
+
 def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False,
-           document_guard=False, strict_units=False, accounting=False):
+           document_guard=False, strict_units=False, accounting=False, explain=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -158,15 +193,18 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
             clean(source)
             quote = clean(row["quote"])
             if source not in docs:
-                status = "unknown_source"
+                status = reason = "unknown_source"
             else:
-                status = classify(docs[source], quote, strict_numbers, check_negation,
+                status, reason = diagnose(docs[source], quote, strict_numbers, check_negation,
                                   whole_words=whole_words, document_guard=document_guard,
                                   strict_units=strict_units, accounting=accounting)
         except (ValueError, KeyError, RecursionError):
-            status = "invalid_row"
+            status = reason = "invalid_row"
         errors += status != "match"
-        print(json.dumps({"line": row_number, "status": status}))
+        result = {"line": row_number, "status": status}
+        if explain:
+            result.update(reason=reason, explanation=REASONS[reason])
+        print(json.dumps(result))
     if not count:
         raise ValueError("empty input")
     print(f"checked={count} failures={errors}", file=sys.stderr)
@@ -175,6 +213,7 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--explain", action="store_true", help="Add reason codes and fixed guidance to JSON output")
     parser.add_argument("--strict-units", action="store_true", help="Protect selected quantities and tolerances")
     parser.add_argument("--accounting", action="store_true", help="Protect currency qualifiers and accounting parentheses")
     parser.add_argument("--document-guard", action="store_true",
@@ -193,7 +232,7 @@ def main():
         with args.quotes.open(encoding="utf-8-sig") as rows:
             return verify(sources, rows, args.strict_numbers, args.check_negation,
                           whole_words=args.whole_words, document_guard=args.document_guard,
-                          strict_units=args.strict_units, accounting=args.accounting)
+                          strict_units=args.strict_units, accounting=args.accounting, explain=args.explain)
     except (ValueError, OSError, RecursionError):
         print("Check UTF-8 files, nonempty inputs and unique source IDs.", file=sys.stderr)
         return 2
