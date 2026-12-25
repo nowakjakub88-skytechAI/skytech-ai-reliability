@@ -2,6 +2,12 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.10.0
+
+- Fix dropped signs and parentheses on extended currency prefixes with --accounting.
+- Extend --document-guard to selected prohibitions, negative subjects and negated articles.
+- Add --review-context for draft cues and competing values. Consumers enabling this flag must handle review_context (exit 1).
+
 ## 0.9.0
 
 - Add optional `--explain` JSON fields with a reason code and fixed guidance. Existing checks, default output and exit codes stay unchanged.
