@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.12.0
+
+- Add a composite GitHub Action with three profiles, bounded job summaries and checked/flagged counts. The Python CLI retains its defaults.
+
 ## 0.11.0
 
 - Add optional --html-report NEW.html with four outcome filters, fixed guidance and print styles. No new runtime dependencies. Existing output paths are refused.
