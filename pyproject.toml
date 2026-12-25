@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skytech-ai-reliability"
+version = "0.5.0"
+description = "Offline checks for quotations in retrieval-augmented answers"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+skytech-quote-check = "skytech_quote_check:main"
+
+[project.urls]
+Repository = "https://github.com/nowakjakub88-skytechAI/skytech-ai-reliability"
+
+[tool.setuptools]
+py-modules = ["skytech_quote_check"]
