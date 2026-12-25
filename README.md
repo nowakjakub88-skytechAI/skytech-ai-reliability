@@ -154,6 +154,18 @@ Use `reason` for routing and `explanation` for display. The messages are fixed s
 
 If every occurrence is blocked, the first blocked occurrence supplies the reason. An eligible occurrence overrides a blocked one. With negation checks enabled, any eligible occurrence flagged for review takes priority over a plain match. A match alone cannot establish that the claim is true. On exit code 2 discard all output, including any earlier lines.
 
+## Interpreting discrepancies (0.10.1)
+
+We inspected all 15 positive labels blocked in the 250-row development set. Fourteen differ after NFC and whitespace normalization. Examples include curly versus straight quotes, Roman numerals versus letters, different case and invisible characters. Treat these as transcription differences. Compare the original passage before correcting a quote. Automatically removing invisible characters or folding case can change identifiers.
+
+One remaining example contains two adjacent columns flattened into a space-separated number. A checker cannot recover table boundaries from that text. Keep cells as separately identified sources when exporting a table. Preserve thousands separators within each cell.
+
+One negative label still matches. A description from a drawing is quoted as evidence of a physical measurement. The words occur literally. Check that the **type of evidence** supports the claim before using it.
+
+### Batch performance
+
+Group quotes by source when practical. Numeric checks share a lazy index for the most recent valid source in a verify call. Up to 32,768 protected spans are cached. Beyond that point cursors rescan and stream the remainder. Switching sources rebuilds the index. No cache is shared across calls. Literal search and context scans still depend on document size.
+
 ## Limits
 
 Default substring matching can match "paid" inside "unpaid". Inspect the complete source before relying on payment status or amounts.
