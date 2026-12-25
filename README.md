@@ -55,9 +55,17 @@ Review the surrounding sentence before accepting or rejecting the quote. Even on
 
 Run python -m unittest -v from this directory. Each line in cases.jsonl contains a synthetic document, quote, ID and three expected statuses in order (default, strict numbers, both flags). The 24 examples exercise 72 combinations. LIMIT rows deliberately record blind spots. These labels describe software behavior and cannot measure real-world accuracy. Use the fixtures with test_cases.py, since the CLI takes separate files for trusted documents and quotes.
 
+## Whole words and scientific notation (0.6.0)
+
+    skytech-quote-check --whole-words --strict-numbers --check-negation sources.json demo.jsonl
+
+Use --whole-words to reject "paid" inside "unpaid" or "19 m" inside "19 mm". Both ends are checked at each occurrence. Letters, numbers, underscores and Unicode marks count as word characters. Hyphens and apostrophes separate words, so "paid" can still match "un-paid". This heuristic can reject legitimate fragments in languages without spaces.
+
+Strict numeric mode also keeps compact exponents together. Quoting "3 zł" from "1e3 zł" fails. Signed exponents such as "2.4E-5" are covered. This checks boundaries only. It does not evaluate expressions, validate numeric syntax or recognize spaced exponents.
+
 ## Limits
 
-The checker can match "paid" inside "unpaid". Strict numeric mode can also match "3 zł" inside "1e3 zł" because scientific notation is unsupported. Inspect the complete source before relying on payment status or amounts.
+Default substring matching can match "paid" inside "unpaid". Inspect the complete source before relying on payment status or amounts.
 
 IDs are exact. Matching uses a case-sensitive substring after Unicode NFC normalization and whitespace folding. Matches that split consecutive digits are rejected, so "4 dni" fails against "14 dni". Separators can still mislead, e.g. "5 kg" inside "1,5 kg". A quote can omit a negation or distort context. Review full passages manually. This does not verify claims, paraphrases, completeness, access rights or document authenticity.
 
