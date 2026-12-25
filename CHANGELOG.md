@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.5.1
+
+- Fix JOSS-01-002. In strict numeric mode a percentage or per mille sign stays attached to the value even when immediately followed by letters. Default matching remains unchanged.
+
 ## 0.5.0
 
 - Install from source with pip or use a wheel. Run skytech-quote-check from any directory.

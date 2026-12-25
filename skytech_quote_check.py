@@ -22,12 +22,14 @@ def clean(value):
     return " ".join(unicodedata.normalize("NFC", value).split())
 
 
-UNIT = r"(?:PLN|EUR|USD|GBP|zł|[$€£%‰])"
+CURRENCY = r"(?:PLN|EUR|USD|GBP|zł|[$€£])"
+UNIT = rf"(?:{CURRENCY}|[%‰])"
+SUFFIX = rf"(?:[%‰]|{CURRENCY}(?![a-zA-Z]))"
 SIGN = r"[+−-] ?"
 NUMBER = re.compile(
     rf"(?:{SIGN})?(?:{UNIT} ?)?(?:{SIGN})?"
     r"\d+(?:(?:[.,:/−–-]\d+)|(?: \d{3}(?!\d)))*"
-    rf"(?: ?{UNIT}(?![a-zA-Z]))?",
+    rf"(?: ?{SUFFIX})?",
     re.IGNORECASE,
 )
 
