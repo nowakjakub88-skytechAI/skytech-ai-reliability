@@ -32,11 +32,17 @@ NUMBER = re.compile(
 )
 
 
-def matches(body, quote, strict_numbers=False):
+NEGATION = re.compile(r"(?:\b(?:nie|not|never)|\wn['’]t) $", re.I)
+
+
+def classify(body, quote, strict_numbers=False, check_negation=False):
     # Both candidate boundaries move forward, even for overlapping matches.
     starts = NUMBER.finditer(body) if strict_numbers else iter(())
     ends = NUMBER.finditer(body) if strict_numbers else iter(())
     first, last = next(starts, None), next(ends, None)
+    if not quote:
+        return "missing_quote"
+    found = False
     start = body.find(quote)
     while start >= 0:
         end = start + len(quote)
@@ -49,12 +55,20 @@ def matches(body, quote, strict_numbers=False):
         left = left or (first and first.start() < start)
         right = right or (last and last.start() < end)
         if not left and not right:
-            return True
+            if not check_negation:
+                return "match"
+            if NEGATION.search(body, max(0, start - 8), start):
+                return "review_negation"
+            found = True
         start = body.find(quote, start + 1)
-    return False
+    return "match" if found else "missing_quote"
 
 
-def verify(sources, rows, strict_numbers=False):
+def matches(body, quote, strict_numbers=False):
+    return classify(body, quote, strict_numbers) == "match"
+
+
+def verify(sources, rows, strict_numbers=False, check_negation=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -75,10 +89,8 @@ def verify(sources, rows, strict_numbers=False):
             quote = clean(row["quote"])
             if source not in docs:
                 status = "unknown_source"
-            elif matches(docs[source], quote, strict_numbers):
-                status = "match"
             else:
-                status = "missing_quote"
+                status = classify(docs[source], quote, strict_numbers, check_negation)
         except (ValueError, KeyError, RecursionError):
             status = "invalid_row"
         errors += status != "match"
@@ -91,6 +103,8 @@ def verify(sources, rows, strict_numbers=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-negation", action="store_true",
+                        help="Flag quotes immediately following selected negations")
     parser.add_argument("--strict-numbers", action="store_true",
                         help="Reject quotes cutting through common numeric expressions")
     parser.add_argument("sources", type=Path)
@@ -99,7 +113,7 @@ def main():
     try:
         sources = json.loads(args.sources.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
         with args.quotes.open(encoding="utf-8-sig") as rows:
-            return verify(sources, rows, args.strict_numbers)
+            return verify(sources, rows, args.strict_numbers, args.check_negation)
     except (ValueError, OSError, RecursionError):
         print("Check UTF-8 files, nonempty inputs and unique source IDs.", file=sys.stderr)
         return 2
