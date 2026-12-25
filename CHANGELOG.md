@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.8.0
+
+- Add opt-in quantity and tolerance boundaries (--strict-units) and monetary qualifiers (--accounting). Existing profiles keep their defaults.
+
 ## 0.7.0
 
 - Add the optional Document Guard preset and extend review to selected Polish and English negative phrases. Prior flags retain their behavior.

@@ -88,6 +88,26 @@ We compared the three previous flags together against Document Guard on two synt
 
 One ambiguous quote in each set moved to review. The separate check showed no improvement on distorted quotes. These internal cases are distinct from the 24 public fixtures. Do not extrapolate to production traffic.
 
+## Technical and financial documents (0.8.0)
+
+    skytech-quote-check --document-guard --strict-units --accounting sources.json demo.jsonl
+
+Both additions are opt-in. The Python keywords are strict_units=True and accounting=True. For the narrower technical profile use:
+
+    python check.py --strict-numbers --whole-words --check-negation --strict-units sources.json demo.jsonl
+
+| Document | Quote | Result with both additions and Document Guard |
+|---|---|---|
+| 12 m³/h | 12 m³ | missing_quote |
+| 10 ± 0,2 mm | 0,2 mm | missing_quote |
+| CA$340 | $340 | missing_quote |
+| ($250) | $250 | missing_quote |
+| 10±0.2 mm | 10±0.2 mm | match |
+
+Strict units protects a number and a recognized unit together, including leading ± or a nominal value followed by ± tolerance. Supported spellings are case-sensitive: m, mm, m², m³, m^3, m³/h, m³/day, m/s², kg, mg, mg/L, µg, μm, L, L/min, N, N·m, kW, kWh, V, °C. Unknown units may pass. No conversion or dimensional validation is performed.
+
+Accounting protects selected dollar prefixes (CA, US, AU, NZ, HK, SG), separate codes CAD, AUD, NZD, CHF and JPY, and tight parentheses around recognized monetary amounts. Parentheses may indicate a deduction or simply punctuation. Inspect the ledger before drawing conclusions. Bare (250) is outside scope. A later intact occurrence can still match.
+
 ## Limits
 
 Default substring matching can match "paid" inside "unpaid". Inspect the complete source before relying on payment status or amounts.
