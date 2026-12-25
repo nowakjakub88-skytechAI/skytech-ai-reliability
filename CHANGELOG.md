@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.9.0
+
+- Add optional `--explain` JSON fields with a reason code and fixed guidance. Existing checks, default output and exit codes stay unchanged.
+
 ## 0.8.0
 
 - Add opt-in quantity and tolerance boundaries (--strict-units) and monetary qualifiers (--accounting). Existing profiles keep their defaults.
