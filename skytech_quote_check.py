@@ -37,6 +37,14 @@ NUMBER = re.compile(
 NEGATION = re.compile(r"(?:\b(?:nie|not|never)|\wn['’]t) $", re.I)
 
 
+CONTEXT = re.compile(
+    r"\b(?:brak|bez|zakaz|zakazuje się|zabrania się|nigdy|no|without|cannot|"
+    r"nie (?:ma|jest|są|było|można|wolno|będzie|został[ao]?|obecnie)|"
+    r"(?:not|never|\w+n['’]t) (?:currently|yet|be|been|being|always|allowed to)) $",
+    re.I,
+)
+
+
 def splits_word(text, index):
     if not 0 < index < len(text):
         return False
@@ -44,7 +52,10 @@ def splits_word(text, index):
                for c in text[index-1:index+1])
 
 
-def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False):
+def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
+             document_guard=False):
+    if document_guard:
+        strict_numbers = check_negation = whole_words = True
     # Both candidate boundaries move forward, even for overlapping matches.
     starts = NUMBER.finditer(body) if strict_numbers else iter(())
     ends = NUMBER.finditer(body) if strict_numbers else iter(())
@@ -70,6 +81,8 @@ def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_w
                 return "match"
             if NEGATION.search(body, max(0, start - 8), start):
                 return "review_negation"
+            if document_guard and CONTEXT.search(body, max(0, start - 64), start):
+                return "review_negation"
             found = True
         start = body.find(quote, start + 1)
     return "match" if found else "missing_quote"
@@ -79,7 +92,8 @@ def matches(body, quote, strict_numbers=False, *, whole_words=False):
     return classify(body, quote, strict_numbers, whole_words=whole_words) == "match"
 
 
-def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False):
+def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False,
+           document_guard=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -102,7 +116,7 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
                 status = "unknown_source"
             else:
                 status = classify(docs[source], quote, strict_numbers, check_negation,
-                                  whole_words=whole_words)
+                                  whole_words=whole_words, document_guard=document_guard)
         except (ValueError, KeyError, RecursionError):
             status = "invalid_row"
         errors += status != "match"
@@ -115,6 +129,8 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--document-guard", action="store_true",
+                        help="Enable numeric, whole-word and extended PL/EN negation checks")
     parser.add_argument("--whole-words", action="store_true",
                         help="Reject matches that split a word or identifier")
     parser.add_argument("--check-negation", action="store_true",
@@ -128,7 +144,7 @@ def main():
         sources = json.loads(args.sources.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
         with args.quotes.open(encoding="utf-8-sig") as rows:
             return verify(sources, rows, args.strict_numbers, args.check_negation,
-                          whole_words=args.whole_words)
+                          whole_words=args.whole_words, document_guard=args.document_guard)
     except (ValueError, OSError, RecursionError):
         print("Check UTF-8 files, nonempty inputs and unique source IDs.", file=sys.stderr)
         return 2

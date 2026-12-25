@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.7.0
+
+- Add the optional Document Guard preset and extend review to selected Polish and English negative phrases. Prior flags retain their behavior.
+
 ## 0.6.0
 
 - Add optional --whole-words for word and identifier boundaries (JOSS-01-001).
