@@ -1,0 +1,570 @@
+{
+  "cases.psv": {
+    "sha256": "60f29f2ce81dc17c73ddc91870066a80191064c215505ad9b7af21e5d63673e5",
+    "profiles": {
+      "literal": {
+        "matrix": {
+          "accept": {
+            "match": 10,
+            "blocked": 0,
+            "review": 0
+          },
+          "reject": {
+            "match": 7,
+            "blocked": 1,
+            "review": 0
+          },
+          "review": {
+            "match": 6,
+            "blocked": 0,
+            "review": 0
+          }
+        },
+        "rows": {
+          "P01": [
+            "match",
+            "literal_match"
+          ],
+          "P02": [
+            "match",
+            "literal_match"
+          ],
+          "P03": [
+            "match",
+            "literal_match"
+          ],
+          "P04": [
+            "match",
+            "literal_match"
+          ],
+          "P05": [
+            "match",
+            "literal_match"
+          ],
+          "P06": [
+            "match",
+            "literal_match"
+          ],
+          "P07": [
+            "match",
+            "literal_match"
+          ],
+          "P08": [
+            "missing_quote",
+            "text_absent"
+          ],
+          "P09": [
+            "match",
+            "literal_match"
+          ],
+          "P10": [
+            "match",
+            "literal_match"
+          ],
+          "P11": [
+            "match",
+            "literal_match"
+          ],
+          "P12": [
+            "match",
+            "literal_match"
+          ],
+          "E01": [
+            "match",
+            "literal_match"
+          ],
+          "E02": [
+            "match",
+            "literal_match"
+          ],
+          "E03": [
+            "match",
+            "literal_match"
+          ],
+          "E04": [
+            "match",
+            "literal_match"
+          ],
+          "E05": [
+            "match",
+            "literal_match"
+          ],
+          "E06": [
+            "match",
+            "literal_match"
+          ],
+          "E07": [
+            "match",
+            "literal_match"
+          ],
+          "E08": [
+            "match",
+            "literal_match"
+          ],
+          "E09": [
+            "match",
+            "literal_match"
+          ],
+          "E10": [
+            "match",
+            "literal_match"
+          ],
+          "E11": [
+            "match",
+            "literal_match"
+          ],
+          "E12": [
+            "match",
+            "literal_match"
+          ]
+        }
+      },
+      "document": {
+        "matrix": {
+          "accept": {
+            "match": 10,
+            "blocked": 0,
+            "review": 0
+          },
+          "reject": {
+            "match": 0,
+            "blocked": 6,
+            "review": 2
+          },
+          "review": {
+            "match": 6,
+            "blocked": 0,
+            "review": 0
+          }
+        },
+        "rows": {
+          "P01": [
+            "match",
+            "literal_match"
+          ],
+          "P02": [
+            "missing_quote",
+            "numeric_boundary"
+          ],
+          "P03": [
+            "match",
+            "literal_match"
+          ],
+          "P04": [
+            "missing_quote",
+            "quantity_boundary"
+          ],
+          "P05": [
+            "match",
+            "literal_match"
+          ],
+          "P06": [
+            "review_negation",
+            "adjacent_negation"
+          ],
+          "P07": [
+            "match",
+            "literal_match"
+          ],
+          "P08": [
+            "missing_quote",
+            "text_absent"
+          ],
+          "P09": [
+            "match",
+            "literal_match"
+          ],
+          "P10": [
+            "match",
+            "literal_match"
+          ],
+          "P11": [
+            "match",
+            "literal_match"
+          ],
+          "P12": [
+            "match",
+            "literal_match"
+          ],
+          "E01": [
+            "match",
+            "literal_match"
+          ],
+          "E02": [
+            "missing_quote",
+            "word_boundary"
+          ],
+          "E03": [
+            "match",
+            "literal_match"
+          ],
+          "E04": [
+            "missing_quote",
+            "monetary_boundary"
+          ],
+          "E05": [
+            "match",
+            "literal_match"
+          ],
+          "E06": [
+            "missing_quote",
+            "numeric_boundary"
+          ],
+          "E07": [
+            "match",
+            "literal_match"
+          ],
+          "E08": [
+            "review_negation",
+            "context_marker"
+          ],
+          "E09": [
+            "match",
+            "literal_match"
+          ],
+          "E10": [
+            "match",
+            "literal_match"
+          ],
+          "E11": [
+            "match",
+            "literal_match"
+          ],
+          "E12": [
+            "match",
+            "literal_match"
+          ]
+        }
+      },
+      "context": {
+        "matrix": {
+          "accept": {
+            "match": 10,
+            "blocked": 0,
+            "review": 0
+          },
+          "reject": {
+            "match": 0,
+            "blocked": 6,
+            "review": 2
+          },
+          "review": {
+            "match": 2,
+            "blocked": 0,
+            "review": 4
+          }
+        },
+        "rows": {
+          "P01": [
+            "match",
+            "literal_match"
+          ],
+          "P02": [
+            "missing_quote",
+            "numeric_boundary"
+          ],
+          "P03": [
+            "match",
+            "literal_match"
+          ],
+          "P04": [
+            "missing_quote",
+            "quantity_boundary"
+          ],
+          "P05": [
+            "match",
+            "literal_match"
+          ],
+          "P06": [
+            "review_negation",
+            "adjacent_negation"
+          ],
+          "P07": [
+            "match",
+            "literal_match"
+          ],
+          "P08": [
+            "missing_quote",
+            "text_absent"
+          ],
+          "P09": [
+            "match",
+            "literal_match"
+          ],
+          "P10": [
+            "review_context",
+            "competing_value"
+          ],
+          "P11": [
+            "review_context",
+            "draft_marker"
+          ],
+          "P12": [
+            "match",
+            "literal_match"
+          ],
+          "E01": [
+            "match",
+            "literal_match"
+          ],
+          "E02": [
+            "missing_quote",
+            "word_boundary"
+          ],
+          "E03": [
+            "match",
+            "literal_match"
+          ],
+          "E04": [
+            "missing_quote",
+            "monetary_boundary"
+          ],
+          "E05": [
+            "match",
+            "literal_match"
+          ],
+          "E06": [
+            "missing_quote",
+            "numeric_boundary"
+          ],
+          "E07": [
+            "match",
+            "literal_match"
+          ],
+          "E08": [
+            "review_negation",
+            "context_marker"
+          ],
+          "E09": [
+            "match",
+            "literal_match"
+          ],
+          "E10": [
+            "review_context",
+            "draft_marker"
+          ],
+          "E11": [
+            "review_context",
+            "competing_value"
+          ],
+          "E12": [
+            "match",
+            "literal_match"
+          ]
+        }
+      }
+    }
+  },
+  "control.psv": {
+    "sha256": "13271da162356f0f95dcb2c533b4940b724d9bb9ef78076b46671ef82e13fafd",
+    "profiles": {
+      "literal": {
+        "matrix": {
+          "accept": {
+            "match": 4,
+            "blocked": 0,
+            "review": 0
+          },
+          "reject": {
+            "match": 3,
+            "blocked": 1,
+            "review": 0
+          },
+          "review": {
+            "match": 4,
+            "blocked": 0,
+            "review": 0
+          }
+        },
+        "rows": {
+          "C01": [
+            "match",
+            "literal_match"
+          ],
+          "C02": [
+            "match",
+            "literal_match"
+          ],
+          "C03": [
+            "match",
+            "literal_match"
+          ],
+          "C04": [
+            "match",
+            "literal_match"
+          ],
+          "C05": [
+            "missing_quote",
+            "text_absent"
+          ],
+          "C06": [
+            "match",
+            "literal_match"
+          ],
+          "C07": [
+            "match",
+            "literal_match"
+          ],
+          "C08": [
+            "match",
+            "literal_match"
+          ],
+          "C09": [
+            "match",
+            "literal_match"
+          ],
+          "C10": [
+            "match",
+            "literal_match"
+          ],
+          "C11": [
+            "match",
+            "literal_match"
+          ],
+          "C12": [
+            "match",
+            "literal_match"
+          ]
+        }
+      },
+      "document": {
+        "matrix": {
+          "accept": {
+            "match": 4,
+            "blocked": 0,
+            "review": 0
+          },
+          "reject": {
+            "match": 1,
+            "blocked": 3,
+            "review": 0
+          },
+          "review": {
+            "match": 4,
+            "blocked": 0,
+            "review": 0
+          }
+        },
+        "rows": {
+          "C01": [
+            "match",
+            "literal_match"
+          ],
+          "C02": [
+            "missing_quote",
+            "quantity_boundary"
+          ],
+          "C03": [
+            "match",
+            "literal_match"
+          ],
+          "C04": [
+            "match",
+            "literal_match"
+          ],
+          "C05": [
+            "missing_quote",
+            "text_absent"
+          ],
+          "C06": [
+            "match",
+            "literal_match"
+          ],
+          "C07": [
+            "match",
+            "literal_match"
+          ],
+          "C08": [
+            "missing_quote",
+            "numeric_boundary"
+          ],
+          "C09": [
+            "match",
+            "literal_match"
+          ],
+          "C10": [
+            "match",
+            "literal_match"
+          ],
+          "C11": [
+            "match",
+            "literal_match"
+          ],
+          "C12": [
+            "match",
+            "literal_match"
+          ]
+        }
+      },
+      "context": {
+        "matrix": {
+          "accept": {
+            "match": 2,
+            "blocked": 0,
+            "review": 2
+          },
+          "reject": {
+            "match": 1,
+            "blocked": 3,
+            "review": 0
+          },
+          "review": {
+            "match": 2,
+            "blocked": 0,
+            "review": 2
+          }
+        },
+        "rows": {
+          "C01": [
+            "match",
+            "literal_match"
+          ],
+          "C02": [
+            "missing_quote",
+            "quantity_boundary"
+          ],
+          "C03": [
+            "match",
+            "literal_match"
+          ],
+          "C04": [
+            "match",
+            "literal_match"
+          ],
+          "C05": [
+            "missing_quote",
+            "text_absent"
+          ],
+          "C06": [
+            "review_context",
+            "draft_marker"
+          ],
+          "C07": [
+            "review_context",
+            "competing_value"
+          ],
+          "C08": [
+            "missing_quote",
+            "numeric_boundary"
+          ],
+          "C09": [
+            "review_context",
+            "competing_value"
+          ],
+          "C10": [
+            "review_context",
+            "draft_marker"
+          ],
+          "C11": [
+            "match",
+            "literal_match"
+          ],
+          "C12": [
+            "match",
+            "literal_match"
+          ]
+        }
+      }
+    }
+  }
+}

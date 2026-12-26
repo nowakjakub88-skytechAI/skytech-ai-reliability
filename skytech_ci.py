@@ -39,11 +39,6 @@ def local_file(root, name):
     return path
 
 
-def append(key, message):
-    with open(os.environ[key], "a", encoding="utf-8") as stream:
-        stream.write(message)
-
-
 def main():
     # Resolve the checker beside the action, never from the consumer checkout.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -66,8 +61,11 @@ def main():
         print("Incomplete check. Verify profile, workspace paths and UTF-8 input.", file=sys.stderr)
         return 2
     try:
-        append("GITHUB_STEP_SUMMARY", summary.render(profile))
-        append("GITHUB_OUTPUT", f"checked={summary.checked}\nflagged={summary.flagged}\n")
+        # Open both destinations before writing. Publish counts before success text.
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
+                outputs.write(f"checked={summary.checked}\nflagged={summary.flagged}\n")
+            report.write(summary.render(profile))
     except (OSError, KeyError):
         print("Unable to write GitHub runner results.", file=sys.stderr)
         return 2

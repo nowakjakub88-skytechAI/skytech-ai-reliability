@@ -1,0 +1,13 @@
+id|label|source|quote|rationale
+C01|accept|Czas montażu to 6 dni, nie 9 dni.|6 dni|Alternative explicitly excluded
+C02|reject|Tolerancja ±0,8 mm.|0,8 mm|Tolerance marker omitted
+C03|review|Przed remontem było 27 sal.|27 sal|Historical figure
+C04|accept|Na półce leży 11 sztuk i 12 kartonów.|11 sztuk|Distinct units
+C05|reject|Dostęp przysługuje wyłącznie kierownikom.|Dostęp przysługuje wszystkim|Invented scope
+C06|review|Projekt roboczy przewiduje 4 etaty.|4 etaty|Proposal
+C07|accept|The payment schedule lists 31 EUR and 47 EUR.|31 EUR|One valid list entry
+C08|reject|The rate is 5e-3.|5e|Exponent clipped
+C09|review|Before repairs output was 17 kW. Now it is 29 kW.|17 kW|Historical figure
+C10|accept|A draft horse pulls the cart.|horse pulls the cart|Draft refers to the animal
+C11|reject|The committee ruled out immediate access.|immediate access|Exclusion dropped
+C12|review|Delivery within 48 hours if stock allows.|48 hours|Conditional promise

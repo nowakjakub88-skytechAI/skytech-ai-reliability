@@ -73,3 +73,24 @@ class ActionTests(unittest.TestCase):
         except OSError:
             self.skipTest("symlinks unavailable")
         self.assertEqual(self.invoke(self.row, source="link"), 2)
+
+    def test_runner_destination_failure(self):
+        for broken in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"):
+            for value in (None, str(self.root)):
+                with self.subTest(broken=broken, value=value):
+                    env = dict(os.environ, GITHUB_WORKSPACE=str(self.workspace),
+                               SKYTECH_PROFILE="document", SKYTECH_SOURCES="snapshot file",
+                               SKYTECH_QUOTES="q", GITHUB_OUTPUT=str(self.root / "count"),
+                               GITHUB_STEP_SUMMARY=str(self.root / "report"))
+                    (self.workspace / "q").write_bytes(self.row)
+                    if value is None:
+                        del env[broken]
+                    else:
+                        env[broken] = value
+                    action = Path(__file__).resolve().with_name("skytech_ci.py")
+                    result = subprocess.run([sys.executable, "-I", "-S", "-B", action],
+                                            env=env, capture_output=True, timeout=15)
+                    self.assertEqual(result.returncode, 2)
+                    for name in ("count", "report"):
+                        file = self.root / name
+                        self.assertFalse(file.exists() and file.stat().st_size)

@@ -1,0 +1,25 @@
+id|label|source|quote|rationale
+P01|accept|Limit dzienny wynosi 90 zł.|90 zł|Complete amount
+P02|reject|Limit dzienny wynosi 90 zł.|90|Currency omitted
+P03|accept|Skrzynia waży 47 kg.|47 kg|Unit preserved
+P04|reject|Skrzynia waży 47 kg.|47|Unit omitted
+P05|accept|Nie gwarantujemy wymiany.|Nie gwarantujemy wymiany|Negative preserved
+P06|reject|Nie gwarantujemy wymiany.|gwarantujemy wymiany|Meaning reversed
+P07|accept|Dział przyjmuje   wnioski rano.|przyjmuje wnioski rano|Whitespace
+P08|reject|Dział przyjmuje wnioski rano.|przyjmuje wnioski wieczorem|Fabricated time
+P09|accept|Magazyn B ma 18 miejsc.|18 miejsc|Complete capacity
+P10|review|Magazyn A ma 13 miejsc. B ma 18 miejsc.|18 miejsc|Which warehouse
+P11|review|W szkicu podano cenę 88 EUR.|88 EUR|Draft
+P12|review|Do piątku obowiązuje tymczasowo 8 godzin.|8 godzin|Time restriction
+E01|accept|The code is BX_45.|BX_45|Complete code
+E02|reject|The code is BX_45.|BX|Code clipped
+E03|accept|Adjustment (-CHF 78).|(-CHF 78)|Complete entry
+E04|reject|Adjustment (-CHF 78).|CHF 78|Sign lost
+E05|accept|Target is 16.7%.|16.7%|Full percentage
+E06|reject|Target is 16.7%.|16|Decimal clipped
+E07|accept|We cannot issue vouchers.|cannot issue vouchers|Restriction retained
+E08|reject|We cannot issue vouchers.|issue vouchers|Restriction lost
+E09|accept|Gate 7 opens on Friday.|opens on Friday|Exact phrase
+E10|review|Preliminary range is 62 km.|62 km|Preliminary figure
+E11|review|Plan X costs 16 GBP and Y costs 21 GBP.|16 GBP|Plan missing
+E12|review|Only members receive free samples.|free samples|Eligibility omitted
