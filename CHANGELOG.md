@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.17.0
+
+- Add a self-contained Polish demo with 40 precomputed outcomes, filters and a printable selection. No changes to the classifier.
+
 ## 0.16.0
 
 - Add optional adjacent condition, exception and limit checks in the CLI and Python interfaces. Existing profiles retain their defaults.

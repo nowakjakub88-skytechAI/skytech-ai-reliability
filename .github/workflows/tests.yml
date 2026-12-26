@@ -41,3 +41,6 @@ jobs:
         run: |
           test "$CHECKED" = 2
           test "$FLAGGED" = 0
+      - name: Exercise Polish demo filters and print selection in Chrome
+        if: matrix.python == '3.12'
+        run: SKYTECH_CHROME=1 python -m unittest -v test_demo

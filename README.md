@@ -2,6 +2,12 @@
 
 Check whether a quotation from a retrieval-augmented generation (RAG) pipeline occurs in the document it cites. Offline Python CLI with no dependencies, API calls or model downloads.
 
+## Interactive Polish demo
+
+Download [SKYTECH_Demo_PL.html](demo/SKYTECH_Demo_PL.html) and open it locally with JavaScript enabled. Compare ten fictional examples under four profiles, filter the outcomes and print the selection. Example 8 shows a misleading claim with a literal match. No external requests or model keys are needed.
+
+The demo embeds decisions computed by the Python checker. Explanatory notes are authored separately. It cannot analyze uploaded documents. Run `python demo/build.py` from the checkout to regenerate the page after changing the engine or examples.
+
 ## Try it with Python 3.10+
 
     python check.py sources.json demo.jsonl
