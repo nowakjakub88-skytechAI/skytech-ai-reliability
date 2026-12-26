@@ -43,13 +43,35 @@ Jeśli pracujesz z projektem regularnie, w rozpakowanym katalogu utwórz nowe ś
     .venv/bin/skytech-quote-check --version
     .venv/bin/skytech-quote-check --demo raport-testowy
 
-## Sprawdź poprawkę
+## Sprawdź poprawkę na kopii
 
-Po wykonaniu najkrótszej ścieżki otwórz `proba/quotes.jsonl` w edytorze tekstu. W drugim wierszu zamień wartość „Dostawa gratis” na „Dostawa gratis tylko dla firm”. Zachowaj składnię JSON i kodowanie UTF-8. Uruchom ponownie kontrolę. W Windows zastąp `python3` przez `py -3`.
+Zostaw oryginalny plik i raport bez zmian. Jeśli korzystasz z krótkiej ścieżki, pozostań w folderze z plikiem `check.py` i katalogiem `proba`. Jeśli program jest zainstalowany, możesz też użyć go poza repozytorium.
 
-    python3 check.py --document-guard --review-conditions --report-language pl --html-report proba/po-poprawce.html proba/sources.json proba/quotes.jsonl
+**Po instalacji** w folderze projektu zapamiętaj ścieżkę do programu. Potem w tym samym terminalu przejdź do pustego folderu roboczego i utwórz tam demonstrację.
 
-Teraz do wyjaśnienia pozostają wiersze 3 i 4. Pierwotne pliki wynikowe pozostają bez zmian. Własne dokumenty przechowuj poza repozytorium.
+| System | W folderze projektu | W pustym folderze |
+|---|---|---|
+| PowerShell | `$skytech = (Resolve-Path '.\.venv\Scripts\skytech-quote-check.exe').Path` | `& $skytech --demo proba` |
+| Linux lub macOS | `skytech="$PWD/.venv/bin/skytech-quote-check"` | `"$skytech" --demo proba` |
+
+**Na obu ścieżkach** po komunikacie `Demo OK` skopiuj plik w menedżerze plików lub poleceniem poniżej. Jeśli kopia lub nowy raport już istnieje, zatrzymaj się i użyj świeżego folderu.
+
+PowerShell
+
+    if (Test-Path -LiteralPath 'proba/quotes-poprawione.jsonl') { throw 'Kopia już istnieje' }
+    Copy-Item -LiteralPath 'proba/quotes.jsonl' -Destination 'proba/quotes-poprawione.jsonl'
+
+Linux lub macOS
+
+    cp -i proba/quotes.jsonl proba/quotes-poprawione.jsonl
+
+W pliku **proba/quotes-poprawione.jsonl** zmień tylko w drugim wierszu „Dostawa gratis” na „Dostawa gratis tylko dla firm”. Zachowaj składnię JSON i kodowanie UTF-8. Uruchom kontrolę na kopii.
+
+    python3 check.py --document-guard --review-conditions --report-language pl --html-report proba/po-poprawce.html proba/sources.json proba/quotes-poprawione.jsonl
+
+Na krótkiej ścieżce w Windows zastąp `python3 check.py` przez `py -3 check.py`. Po instalacji poza repozytorium użyj zamiast `python3 check.py` polecenia `& $skytech` w PowerShell lub `"$skytech"` w Linux i macOS.
+
+Otwórz `proba/po-poprawce.html`. Oczekiwany wynik to **Do wyjaśnienia · 2 z 4**. Wiersze 3 i 4 nadal wymagają sprawdzenia, więc kod 1 jest prawidłowy. Pierwszy raport i plik results.jsonl nadal opisują pierwotne dane.
 
 ## Gdy coś nie działa
 

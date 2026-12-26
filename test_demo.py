@@ -125,3 +125,17 @@ class DemoTests(unittest.TestCase):
                                          "--user-data-dir=" + tmp + "/profile", "--dump-dom", page.as_uri()],
                                         capture_output=True, timeout=45)
                 self.assertIn(b'data-test="passed"', result.stdout, result.stderr[-500:])
+
+    def test_online_walkthrough(self):
+        from demo import business
+        page = business.walkthrough()
+        self.assertEqual(page, (HERE / "POKAZ_PL.md").read_text(encoding="utf-8"))
+        self.assertEqual(page.count("<details>"), 3)
+        self.assertEqual(page.count("</details>"), 3)
+        self.assertEqual(page.count("· Popraw szkic"), 3)
+        self.assertEqual(page.count("· Można wysłać"), 3)
+        for case in business.CASES:
+            self.assertIn("## " + case["name"], page)
+            for _, _, why, reply in case["variants"]:
+                self.assertIn(why, page)
+                self.assertIn(reply, page)
