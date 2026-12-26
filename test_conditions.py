@@ -56,3 +56,34 @@ class ConditionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertEqual(json.loads(result.stdout)["reason"], "restriction_before")
             self.assertIn("restriction_before", (root / "audit.html").read_text(encoding="utf-8"))
+
+    def test_scope_and_currency(self):
+        for body, quote, reason in [
+            ("Dostawa gratis wyłącznie od 200 zł.", "Dostawa gratis", "condition_after"),
+            ("Wstęp wolny — tylko po rejestracji.", "Wstęp wolny", "condition_after"),
+            ("Free shipping; only when prepaid.", "Free shipping", "condition_after"),
+            ("Refund available provided you register.", "Refund available", "condition_after"),
+            ("Returns accepted. This rule applies only to books.", "Returns accepted.", "condition_after"),
+            ("Wstęp wolny. Nie dotyczy sobót.", "Wstęp wolny", "condition_after"),
+            ("Fee from £18.", "£18", "limit_before"),
+            ("Opłata powyżej 25 zł.", "25 zł", "limit_before"),
+        ]:
+            with self.subTest(body=body):
+                self.assertEqual(classify(body, quote, document_guard=True), "match")
+                self.assertEqual(diagnose(body, quote, document_guard=True, review_conditions=True),
+                                 ("review_context", reason))
+                self.assertEqual(classify(body, body, review_conditions=True), "match")
+
+    def test_scope_near_misses(self):
+        for body, quote in [
+            ("Free. This applies widely.", "Free"),
+            ("Free. Exceptionally popular.", "Free."),
+            ("Free only inside.", "Free"),
+            ("Open. If late, call.", "Open"),
+            ("Wstęp wolny. Dotyczy towarów.", "Wstęp wolny."),
+            ("Meals provided daily.", "Meals"),
+            ("From USDOT records.", "USDOT"),
+            ("Delivery only forgeries.", "Delivery"),
+        ]:
+            with self.subTest(body=body):
+                self.assertEqual(classify(body, quote, review_conditions=True), "match")

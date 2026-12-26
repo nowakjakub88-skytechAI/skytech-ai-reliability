@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.19.0
+
+- Expand opt-in condition review for price thresholds, currency prefixes, adjacent eligibility restrictions and selected explicit exceptions in the following sentence. No change to default profiles or reason codes.
+
 ## 0.18.1
 
 - Compare pasted quotes locally in the Polish demo. Highlight the first literal match, flag repeated hits and keep private input out of example reports. Improve control contrast and disabled states.

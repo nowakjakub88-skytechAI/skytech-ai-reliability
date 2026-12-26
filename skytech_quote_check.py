@@ -54,22 +54,41 @@ _BEFORE = re.compile(
     r"\b(?:ruled out|rules out|only for|subject to|except for|excluding|"
     r"wyłącznie dla|tylko dla|z wyjątkiem|wykluczono|z wyłączeniem) $", re.I)
 _LIMIT = re.compile(
-    r"\b(?:up to|at least|at most|no more than|starting at|from|"
-    r"do|od|co najmniej|maksymalnie|minimalnie|nie więcej niż) $", re.I)
+    r"\b(?:up to|at least|at most|no more than|starting at|from|more than|less than|under|over|"
+    r"do|od|co najmniej|maksymalnie|minimalnie|nie więcej niż|powyżej|poniżej|więcej niż|mniej niż) $", re.I)
+_AMOUNT = re.compile(r"(?:[$£€¥] ?|(?:USD|EUR|GBP|PLN) )?\d")
 _AFTER = re.compile(
-    r"(?:, ?| )(?:unless|if|only if|except(?: for)?|excluding|provided that|"
-    r"subject to|only for|valid until|z wyjątkiem|z wyłączeniem|jeżeli|jeśli|"
-    r"pod warunkiem|chyba że|wyłącznie dla|tylko dla|przy zamówieniu|"
-    r"ważn[aye] do)\b", re.I)
+    r"(?:[,;] ?| [–—-] | )"
+    r"(?:unless|if|except(?: for)?|excluding|provided(?: that| you| the| a| an| it| they)|"
+    r"subject to|valid until|conditional on|on condition that|"
+    r"(?:only|exclusively) (?:if|when|for|to|on|in|after|before|until|with|above|below)|"
+    r"z wyjątkiem|z wyłączeniem|jeżeli|jeśli|pod warunkiem|chyba że|"
+    r"(?:wyłącznie|tylko|jedynie) (?:dla|do|od|po|na|przy|w|z|gdy|jeśli|jeżeli|powyżej|poniżej)|"
+    r"przy zamówieniu|ważn[aye] do|o ile|z zastrzeżeniem)\b", re.I)
+# Across a sentence boundary require a direct scope cue, not just "If ...".
+_SCOPE = re.compile(
+    r" (?:this (?:offer |rule |benefit )?(?:applies only|does not apply|excludes)|"
+    r"exceptions?:|dotyczy (?:to )?(?:tylko|wyłącznie|jedynie)|"
+    r"nie dotyczy|obowiązuje (?:to )?(?:tylko|wyłącznie)|wyjąt(?:ek|ki):)"
+    r"(?= |$)", re.I)
 
 
 def omitted_condition(body, start, end):
     left = max(0, start - 48)
     if _BEFORE.search(body, left, start):
         return "restriction_before"
-    if body[start].isdecimal() and _LIMIT.search(body, left, start):
+    if _AMOUNT.match(body, start, end) and _LIMIT.search(body, left, start):
         return "limit_before"
     if body[end - 1] not in ".!?…" and _AFTER.match(body, end):
+        return "condition_after"
+    # The citation may include the full stop or end just before it.
+    if body[end - 1] in ".!?…":
+        boundary = end
+    elif end < len(body) and body[end] in ".!?…":
+        boundary = end + 1
+    else:
+        return None
+    if _SCOPE.match(body, boundary):
         return "condition_after"
     return None
 
