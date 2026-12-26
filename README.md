@@ -2,13 +2,11 @@
 
 Check whether a quotation from a retrieval-augmented generation (RAG) pipeline occurs in the document it cites. Offline Python CLI with no dependencies, API calls or model downloads.
 
-## [Czy wysłać tę odpowiedź? Otwórz pokaz online](demo/POKAZ_PL.md)
+## [Otwórz interaktywny pokaz SKYTECH](https://htmlpreview.github.io/?https://github.com/nowakjakub88-skytechAI/skytech-ai-reliability/blob/main/demo/SKYTECH_Biznes_PL.html)
 
-Porównaj dwie oferty i rozwiń wynik bez instalowania programu. [Karta do rozmowy z zespołem](demo/ROZMOWA_PL.md)
+**Maszyna stanęła.** AI obiecuje naprawę w cztery godziny. Sprawdź, czego dotyczy termin w ofercie, i zdecyduj, co odpisać klientowi. Zmień ofertę, żeby zobaczyć, kiedy ten sam cytat prowadzi do innej decyzji.
 
-### [Wersja HTML z licznikiem postępu](demo/SKYTECH_Biznes_PL.html)
-
-Pobierz plik HTML przyciskiem **Download raw file** i otwórz go w przeglądarce. Wybierz branżę, przeczytaj ofertę i zdecyduj, czy szkic nadaje się do wysłania. Porównaj drugą ofertę przy tym samym cytacie. Sześć fikcyjnych sytuacji działa lokalnie bez instalacji i bez klucza API.
+[Otwórz w przeglądarce przez HTML Preview](https://htmlpreview.github.io/?https://github.com/nowakjakub88-skytechAI/skytech-ai-reliability/blob/main/demo/SKYTECH_Biznes_PL.html) · [Pobierz do pracy offline](https://github.com/nowakjakub88-skytechAI/skytech-ai-reliability/raw/refs/heads/main/demo/SKYTECH_Biznes_PL.html) · [Wersja tekstowa](demo/POKAZ_PL.md) · [Dla prowadzącego](demo/ROZMOWA_PL.md)
 
 Rebuild with `python demo/business.py`. The two sides of each scenario share a quote. Engine diagnostics are precomputed from source and quote only. Decisions, explanations and proposed replies are authored separately.
 
