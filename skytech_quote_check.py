@@ -48,6 +48,32 @@ CONTEXT = re.compile(
     re.I,
 )
 
+# Match complete adjacent cues only. Inspect original positions so a window
+# boundary cannot manufacture a word boundary inside a longer token.
+_BEFORE = re.compile(
+    r"\b(?:ruled out|rules out|only for|subject to|except for|excluding|"
+    r"wyłącznie dla|tylko dla|z wyjątkiem|wykluczono|z wyłączeniem) $", re.I)
+_LIMIT = re.compile(
+    r"\b(?:up to|at least|at most|no more than|starting at|from|"
+    r"do|od|co najmniej|maksymalnie|minimalnie|nie więcej niż) $", re.I)
+_AFTER = re.compile(
+    r"(?:, ?| )(?:unless|if|only if|except(?: for)?|excluding|provided that|"
+    r"subject to|only for|valid until|z wyjątkiem|z wyłączeniem|jeżeli|jeśli|"
+    r"pod warunkiem|chyba że|wyłącznie dla|tylko dla|przy zamówieniu|"
+    r"ważn[aye] do)\b", re.I)
+
+
+def omitted_condition(body, start, end):
+    left = max(0, start - 48)
+    if _BEFORE.search(body, left, start):
+        return "restriction_before"
+    if body[start].isdecimal() and _LIMIT.search(body, left, start):
+        return "limit_before"
+    if body[end - 1] not in ".!?…" and _AFTER.match(body, end):
+        return "condition_after"
+    return None
+
+
 DRAFT = re.compile(
     r"\b(?:draft|provisional|preliminary|tentative|szkic(?:u|em)?|robocz[ayej]|"
     r"wstępn[ayie])\b[^.!?;:]{0,64}$", re.I)
@@ -161,7 +187,7 @@ class _SpanIndex:
 
 def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
              document_guard=False, strict_units=False, accounting=False, review_context=False,
-             _index=None):
+             review_conditions=False, _index=None):
     if document_guard:
         strict_numbers = check_negation = whole_words = True
     if not quote:
@@ -176,6 +202,7 @@ def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_w
         first, last = next(starts, None), next(ends, None)
     reason = "text_absent"
     found = False
+    condition = None
     draft = False
     while start >= 0:
         end = start + len(quote)
@@ -199,7 +226,7 @@ def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_w
             if reason == "text_absent":
                 reason = blocked
         else:
-            if not check_negation and not review_context:
+            if not (check_negation or review_context or review_conditions):
                 return "match", "literal_match"
             if check_negation and NEGATION.search(body, max(0, start - 8), start):
                 return "review_negation", "adjacent_negation"
@@ -207,20 +234,25 @@ def diagnose(body, quote, strict_numbers=False, check_negation=False, *, whole_w
                 return "review_negation", "context_marker"
             if review_context and DRAFT.search(body, max(0, start - 80), start):
                 draft = True
+            if review_conditions and not condition:
+                condition = omitted_condition(body, start, end)
             found = True
         start = body.find(quote, start + 1)
     if draft:
         return "review_context", "draft_marker"
     if found and review_context and competing_value(body, quote):
         return "review_context", "competing_value"
+    if condition:
+        return "review_context", condition
     return ("match", "literal_match") if found else ("missing_quote", reason)
 
 
 def classify(body, quote, strict_numbers=False, check_negation=False, *, whole_words=False,
-             document_guard=False, strict_units=False, accounting=False, review_context=False):
+             document_guard=False, strict_units=False, accounting=False, review_context=False,
+             review_conditions=False):
     return diagnose(body, quote, strict_numbers, check_negation, whole_words=whole_words,
                     document_guard=document_guard, strict_units=strict_units, accounting=accounting,
-                    review_context=review_context)[0]
+                    review_context=review_context, review_conditions=review_conditions)[0]
 
 
 def matches(body, quote, strict_numbers=False, *, whole_words=False, strict_units=False, accounting=False):
@@ -286,6 +318,9 @@ def typography_hint(body, quote, *, legacy=False):
 
 
 REASONS = {
+    "restriction_before": "Check the restriction or exclusion immediately before this excerpt.",
+    "limit_before": "Check whether the figure is a minimum, maximum or starting price.",
+    "condition_after": "Read the condition or exception immediately after this excerpt.",
     "check_punctuation": "Compare quotation marks, dashes and ellipses with the original.",
     "check_invisible": "Inspect invisible separators and soft hyphens before retyping.",
     "check_width": "Check for fullwidth letters, digits or symbols.",
@@ -309,7 +344,7 @@ REASONS = {
 
 def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False,
            document_guard=False, strict_units=False, accounting=False, explain=False, review_context=False,
-           report=None, typography=False):
+           report=None, typography=False, review_conditions=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -338,7 +373,7 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
                 status, reason = diagnose(docs[source], quote, strict_numbers, check_negation,
                                   whole_words=whole_words, document_guard=document_guard,
                                   strict_units=strict_units, accounting=accounting, review_context=review_context,
-                                  _index=index)
+                                  review_conditions=review_conditions, _index=index)
                 if typography and reason == 'text_absent':
                     reason = typography_hint(docs[source], quote)
         except (ValueError, KeyError, RecursionError):
@@ -360,6 +395,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html-report", type=Path, metavar="NEW.html",
                         help="Save a standalone offline report to a new HTML file")
+    parser.add_argument("--review-conditions", action="store_true",
+                        help="Flag selected adjacent restrictions, limits and conditions")
     parser.add_argument("--review-context", action="store_true",
                         help="Flag draft markers and competing values for human review")
     parser.add_argument("--typography", action="store_true", help="Explain results and suggest possible transcription differences")
@@ -397,6 +434,7 @@ def run_check(args, report):
             code = verify(sources, rows, args.strict_numbers, args.check_negation,
                           whole_words=args.whole_words, document_guard=args.document_guard,
                           strict_units=args.strict_units, accounting=args.accounting, explain=args.explain,
+                          review_conditions=args.review_conditions,
                           review_context=args.review_context, report=report, typography=args.typography)
         if report is not None:
             sys.stdout.flush()

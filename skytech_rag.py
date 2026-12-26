@@ -22,13 +22,15 @@ def _index(records, fields):
     return result
 
 
-def audit_answer(chunks, plan, citations, *, profile="document", typography=False, unicode_hints=False):
+def audit_answer(chunks, plan, citations, *, profile="document", typography=False, unicode_hints=False,
+                 review_conditions=False):
     """Check all submitted citations and coverage of application-defined claim slots.
 
     Return positions, statuses and reasons only. Invalid trusted configuration raises
     ValueError. Any hold or exception must stop downstream use of this answer.
     """
-    if profile not in ("literal", "document", "context") or type(typography) is not bool or type(unicode_hints) is not bool:
+    if profile not in ("literal", "document", "context") or any(
+            type(x) is not bool for x in (typography, unicode_hints, review_conditions)):
         raise ValueError("Invalid audit options")
     docs = {key: clean(record["text"]) for key, record in
             _index(chunks, {"id", "text"}).items()}
@@ -66,7 +68,8 @@ def audit_answer(chunks, plan, citations, *, profile="document", typography=Fals
             else:
                 status, reason = diagnose(docs[key], quote, document_guard=guarded,
                                           strict_units=guarded, accounting=guarded,
-                                          review_context=profile == "context")
+                                          review_context=profile == "context",
+                                          review_conditions=review_conditions)
                 if status == "match":
                     covered.add(slot)
                 elif reason == "text_absent" and (typography or unicode_hints):

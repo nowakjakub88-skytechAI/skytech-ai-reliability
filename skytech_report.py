@@ -16,7 +16,7 @@ GROUPS = {
 FILTERS = {"all": "All lines", "matched": "Matched", "review": "Review",
            "missing": "Unmatched", "input": "Input issues"}
 FLAGS = ("document_guard", "strict_units", "accounting", "review_context",
-         "strict_numbers", "whole_words", "check_negation", "typography")
+         "strict_numbers", "whole_words", "check_negation", "typography", "review_conditions")
 HEAD = """<!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
