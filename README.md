@@ -9,6 +9,10 @@ Check whether a quotation from a retrieval-augmented generation (RAG) pipeline o
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
+## Reproduce the benchmark (0.13.0)
+
+Run `python benchmark/run.py` from the checkout. The [benchmark guide](benchmark/README.md) compares three profiles on 36 synthetic examples and explains missed exclusions and unnecessary referrals.
+
 ## Check pull requests with GitHub Actions (0.12.0)
 
 Save this as `.github/workflows/quotes.yml` in the consuming repository. Supply a trusted `sources.json` snapshot and a `quotes.jsonl` file using the formats below. For a passing smoke test copy this project's sources.json and examples/valid.jsonl, renaming the latter to quotes.jsonl. Keep real confidential data out of public repositories.
@@ -29,7 +33,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
-      - uses: nowakjakub88-skytechAI/skytech-ai-reliability@fbb87dc8a9b09bb8c503ec60fd076ca421e25940
+      - uses: nowakjakub88-skytechAI/skytech-ai-reliability@7ac2477d0fb9d15088cbc75e8855e7aa74dc45c3
         id: audit
         with:
           sources: sources.json
