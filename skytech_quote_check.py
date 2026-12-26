@@ -55,7 +55,7 @@ _BEFORE = re.compile(
     r"wyłącznie dla|tylko dla|z wyjątkiem|wykluczono|z wyłączeniem) $", re.I)
 _LIMIT = re.compile(
     r"\b(?:up to|at least|at most|no more than|starting at|from|more than|less than|under|over|"
-    r"do|od|co najmniej|maksymalnie|minimalnie|nie więcej niż|powyżej|poniżej|więcej niż|mniej niż) $", re.I)
+    r"do|od|co najmniej|co najwyżej|najwyżej|nie mniej niż|maksymalnie|minimalnie|nie więcej niż|powyżej|poniżej|więcej niż|mniej niż) $", re.I)
 _AMOUNT = re.compile(r"(?:[$£€¥] ?|(?:USD|EUR|GBP|PLN) )?\d")
 _AFTER = re.compile(
     r"(?:[,;] ?| [–—-] | )"
@@ -64,11 +64,17 @@ _AFTER = re.compile(
     r"(?:only|exclusively) (?:if|when|for|to|on|in|after|before|until|with|above|below)|"
     r"z wyjątkiem|z wyłączeniem|jeżeli|jeśli|pod warunkiem|chyba że|"
     r"(?:wyłącznie|tylko|jedynie) (?:dla|do|od|po|na|przy|w|z|gdy|jeśli|jeżeli|powyżej|poniżej)|"
+    r"w razie|w przypadku|po spełnieniu|po okazaniu|"
+    r"po przedstawieniu|po uzyskaniu|po zatwierdzeniu|po uprzednim|"
     r"przy zamówieniu|ważn[aye] do|o ile|z zastrzeżeniem)\b", re.I)
 # Across a sentence boundary require a direct scope cue, not just "If ...".
 _SCOPE = re.compile(
     r" (?:this (?:offer |rule |benefit )?(?:applies only|does not apply|excludes)|"
     r"exceptions?:|dotyczy (?:to )?(?:tylko|wyłącznie|jedynie)|"
+    r"(?:ta )?(?:zasada|oferta|promocja|ulga) (?:ta )?"
+    r"(?:nie dotyczy|(?:dotyczy|obowiązuje) (?:tylko|wyłącznie|jedynie))|"
+    r"wyjątek (?:stanowi|stanowią|dotyczy)|wyjątkiem (?:jest|są)|"
+    r"warunkiem (?:jest|uzyskania|skorzystania)|wymagane jest (?:też|również)|"
     r"nie dotyczy|obowiązuje (?:to )?(?:tylko|wyłącznie)|wyjąt(?:ek|ki):)"
     r"(?= |$)", re.I)
 

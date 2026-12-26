@@ -87,3 +87,21 @@ class ConditionTests(unittest.TestCase):
         ]:
             with self.subTest(body=body):
                 self.assertEqual(classify(body, quote, review_conditions=True), "match")
+
+    def test_polish_scope(self):
+        for body, quote, reason in [
+            ("Najwyżej 12 sztuk", "12 sztuk", "limit_before"),
+            ("Wstęp wolny po okazaniu biletu", "Wstęp wolny", "condition_after"),
+            ("Transport gratis. Wyjątek stanowią wyspy.", "Transport gratis", "condition_after"),
+            ("Zwrot dozwolony. Zasada dotyczy tylko firm.", "Zwrot dozwolony.", "condition_after"),
+            ("Rabat – w przypadku przedpłaty.", "Rabat", "condition_after"),
+            ("Montaż gratis. Warunkiem jest odbiór rano.", "Montaż gratis", "condition_after"),
+        ]:
+            with self.subTest(body=body):
+                self.assertEqual(diagnose(body, quote, review_conditions=True),
+                                 ("review_context", reason))
+                self.assertEqual(classify(body, quote), "match")
+                self.assertEqual(classify(body, body, review_conditions=True), "match")
+        for tail in (" Wyjątkowo otwarte.", " Zasada dotyczy wszystkich.",
+                     " Obowiązuje cennik.", " Wyjątek stanowił transport."):
+            self.assertEqual(classify("Gratis." + tail, "Gratis.", review_conditions=True), "match")
