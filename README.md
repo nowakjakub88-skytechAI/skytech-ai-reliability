@@ -146,6 +146,12 @@ The step passes only when every row matches. A completed check writes counts to 
 
 Any review or failed row returns exit 1. Incomplete input processing returns exit 2 without a partial result summary or counts. Treat missing outputs as an incomplete check. A green check establishes literal coverage only. Configure a required status check in your repository settings if you want to enforce it before merging.
 
+## Polish review plan (0.20.0)
+
+    python check.py --document-guard --review-conditions --explain --report-language pl --html-report raport.html sources.json demo.jsonl > results.jsonl
+
+The supplied example deliberately exits 1. Its [sample report](examples/raport_pl.html) has three flagged lines out of four. Open the downloaded HTML locally. Start with input errors, then missing matches and context warnings. Use the line numbers to inspect the original data locally. Record human decisions separately. A zero count still requires checking meaning. The optional language flag changes HTML only. Standard output remains JSONL with stable reason codes. Use a fresh output path for both files because shell redirection can overwrite existing files.
+
 ## Open an offline audit report (0.11.0)
 
     python check.py --document-guard --strict-units --accounting --review-context --html-report audit.html sources.json demo.jsonl

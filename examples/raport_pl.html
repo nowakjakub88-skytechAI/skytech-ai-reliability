@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kontrola cytatów · SKYTECH</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142744;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1020px,94%);margin:32px auto}header{background:linear-gradient(115deg,#101d39,#153873);
+border-radius:20px;padding:clamp(20px,4vw,40px);color:white}
+.brand{font-size:13px;font-weight:750;letter-spacing:2px;color:#8ce4ff}
+h1{font-size:clamp(30px,5vw,46px);margin:14px 0 0;letter-spacing:-1px}
+p{margin:6px 0 16px}.profile{font-size:14px;color:#cee2ff}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+label{background:white;border:1px solid #c5d2e4;flex:1 1 124px;padding:12px 16px;border-radius:12px;
+cursor:pointer;position:relative;font-size:14px;font-weight:600}
+label b{display:block;font:700 26px/1.2 system-ui}
+input{position:absolute;right:10px;top:10px;accent-color:#1153ba}
+label:focus-within{outline:3px solid #0754d3;outline-offset:2px}
+label:has(:checked){background:#e2eeff;border-color:#125bc7;color:#103e89}
+section{background:white;padding:0 20px;border-radius:14px;border:1px solid #dfe6f2}
+article{display:grid;grid-template-columns:80px 165px 1fr;gap:12px;padding:16px 0;align-items:start;
+break-inside:avoid}article+article{border-top:1px solid #e3eaf3}
+strong{font-variant-numeric:tabular-nums}span{font-size:14px;font-weight:650;padding:4px 10px;
+border-radius:7px;justify-self:start;background:#e8eef8;color:#284473}
+.matched span{background:#d7f6ec;color:#075b49}.review span{background:#fff0cd;color:#794607}
+.missing span{background:#ffe5ec;color:#932345}code{font-size:13px;color:#465977}
+footer{padding:18px 0;font-size:14px;color:#435773}
+@media screen{
+main:has(#matched:checked) article:not(.matched),main:has(#review:checked) article:not(.review),
+main:has(#missing:checked) article:not(.missing),main:has(#input:checked) article:not(.input){display:none}
+}
+@media(max-width:660px){article{grid-template-columns:70px 1fr}article div{grid-column:1/-1}}
+@media print{body,header{background:white;color:black}header{padding:0}.brand,.profile{color:black}
+input{display:none}label:has(:checked){background:white;color:black;border-color:#aaa}main{width:100%;margin:0}}
+aside{padding:18px 22px;background:#fff;border-left:5px solid #176391;margin:18px 0}
+aside h2{margin:0}aside li{margin-bottom:5px}label:has(:disabled){cursor:default;border-style:dashed}
+article,code{overflow-wrap:anywhere}
+</style><main><header><div class="brand">SKYTECH &nbsp; / &nbsp; AI RELIABILITY</div>
+<h1>Kontrola cytatów</h1>
+<p>Dopasowanie tekstu nie potwierdza prawdziwości odpowiedzi.</p>
+<div class="profile">Kontrola · ochrona granic i negacji · warunki i wyjątki</div></header><aside><h2>Do wyjaśnienia · 3 z 4</h2><p>Każdy wiersz ma jeden wynik. Liczby dotyczą cytatów, nie całych odpowiedzi AI.</p><ol><li>Popraw dane i ponów kontrolę (1).</li><li>Odszukaj cytaty w oryginale (2).</li><li>Przed użyciem porównaj każde twierdzenie z dokumentem i zapisz decyzję osoby odpowiedzialnej.</li></ol><strong>Decyzja człowieka · do uzupełnienia poza raportem</strong><p>Przy numerze wiersza zapisz decyzję, uzasadnienie i datę. Po poprawkach sprawdź cytat ponownie.</p></aside><nav aria-label="Filtruj wyniki"><label><input type="radio" name="filter" id="all" checked><b>4</b>Wszystkie</label><label><input type="radio" name="filter" id="matched" ><b>1</b>Dopasowania</label><label><input type="radio" name="filter" id="review" disabled><b>0</b>Do oceny</label><label><input type="radio" name="filter" id="missing" ><b>2</b>Bez dopasowania</label><label><input type="radio" name="filter" id="input" ><b>1</b>Błędy danych</label></nav><section aria-label="Wyniki według wiersza"><article class="matched"><strong>#1</strong><span>Tekst dopasowany</span><div>Porównaj sens zdania z odpowiedzią AI. Potwierdź wersję dokumentu i wyjątki.<br><code>literal_match</code></div></article>
+<article class="missing"><strong>#2</strong><span>Brak dopasowania</span><div>Odszukaj oryginalne brzmienie i sprawdź wersję dokumentu.<br><code>text_absent</code></div></article>
+<article class="input"><strong>#3</strong><span>Brak źródła</span><div>Porównaj identyfikator z listą źródeł. Przywróć właściwą wersję dokumentu.<br><code>unknown_source</code></div></article>
+<article class="missing"><strong>#4</strong><span>Brak dopasowania</span><div>Odszukaj oryginalne brzmienie i sprawdź wersję dokumentu.<br><code>text_absent</code></div></article>
+</section><footer>Numery odnoszą się do wierszy pliku cytatów. Wydruk obejmuje wszystkie wyniki. Raport pomija teksty i identyfikatory źródeł.</footer></main></html>

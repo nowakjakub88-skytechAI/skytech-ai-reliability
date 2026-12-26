@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.20.0
+
+- Add an optional offline Polish HTML review plan with counts, next steps and human decision guidance. Keep original text out of reports and preserve JSONL output.
+
 ## 0.19.1
 
 - Extend optional Polish limit, eligibility and exception cues. Keep generic follow-up sentences outside the rule.
