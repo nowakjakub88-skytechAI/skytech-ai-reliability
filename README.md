@@ -9,6 +9,28 @@ Check whether a quotation from a retrieval-augmented generation (RAG) pipeline o
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
+## Check evidence in a RAG application (0.14.0)
+
+Run `python -m examples.rag_demo` from the checkout. The [example](examples/rag_demo.py) catches a local price used for international shipping. After installing the package, call the Python adapter directly:
+
+```python
+from skytech_rag import audit_answer
+
+chunks = [{"id": "manual-v3-p7", "text": "Maximum load 80 kg."}]
+plan = [{"id": "load", "allowed": ["manual-v3-p7"]}]
+citations = [{"claim": "load", "source": "manual-v3-p7", "quote": "80 kg"}]
+result = audit_answer(chunks, plan, citations, profile="document")
+```
+
+1. Capture the retrieved passages in your application before generation. Give each version and passage a distinct ID. Keep the snapshot and plan outside model control.
+2. Define every required claim slot and its allowed passage IDs. Use only the fields shown above. Match IDs exactly. Reject duplicate keys when decoding JSON before calling the adapter.
+3. Pass the model's structured citations separately. Each result references a one-based citation position. Uncovered positions refer to the plan. Duplicate references to one claim cannot satisfy another.
+4. Stop on exceptions or `hold`. Every slot needs at least one match and every citation must pass. With `manual_review`, a person still checks meaning, conditions and omitted claims. Neither outcome authorizes publication.
+
+The adapter checks the declared slots only. It cannot detect claims absent from the plan, verify a snapshot's origin or prove that the answer follows from the quotation. For example, “immediate access” is present even in “ruled out immediate access”. The output omits input text and identifiers. Keep the original data separately for authorized reviewers.
+
+Profiles mirror the GitHub Action below. Optional `typography=True` adds a `check_punctuation` hint for absent text when selected curly quotes, hyphens or an ellipsis fold to the same substring. It never changes the verdict. The CLI is unchanged.
+
 ## Reproduce the benchmark (0.13.0)
 
 Run `python benchmark/run.py` from the checkout. The [benchmark guide](benchmark/README.md) compares three profiles on 36 synthetic examples and explains missed exclusions and unnecessary referrals.

@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.14.0
+
+- Add an offline Python RAG adapter with claim coverage, per-claim passage restrictions, optional punctuation hints and a runnable example. No automatic claim approval.
+
 ## 0.13.0
 
 - Add a public, offline benchmark with a separate control set, optional timing and CLI parity checks.
