@@ -59,5 +59,35 @@ def build():
     return (HERE / "business.html.in").read_text(encoding="utf-8").replace("__CASES__", raw)
 
 
+def walkthrough():
+    """Render the same data in GitHub's built-in Markdown viewer."""
+    lines = [
+        "# Czy wysłać tę odpowiedź?",
+        "W obu ofertach znajdziesz ten sam cytat. Czy w obu możesz złożyć klientowi taką samą obietnicę?",
+        "**Wybierz branżę**  ·  [Serwis maszyn](#serwis-maszyn)  ·  [Sklep meblowy](#sklep-meblowy)  ·  [Wynajem sali](#wynajem-sali)",
+        "Przeczytaj szkic AI i obie oferty. Zdecyduj, kiedy wysłać odpowiedź, a kiedy ją poprawić. Rozwiń wynik pod ofertami.",
+    ]
+    for i in (1, 0, 2):
+        c = CASES[i]
+        lines.extend(["## " + c["name"], "**Klient**  " + c["question"], "> **Szkic AI**  " + c["draft"]])
+        for letter, (source, *_) in zip("AB", c["variants"]):
+            lines.append(f"**Oferta {letter}**  " + source.replace(c["quote"], "**" + c["quote"] + "**"))
+        lines.append("<details><summary><strong>Sprawdź decyzję i zobacz odpowiedzi dla klienta</strong></summary>")
+        for letter, (source, send, why, reply) in zip("AB", c["variants"]):
+            status, reason = diagnose(clean(source), clean(c["quote"]), document_guard=True, review_conditions=True)
+            signal = {("match", "literal_match"): "Cytat dopasowany bez ostrzeżenia.",
+                      ("review_context", "condition_after"): "Wykryto warunek po cytacie."}[status, reason]
+            action = "Można wysłać" if send else "Popraw szkic"
+            lines.extend([f"### Oferta {letter} · {action}", "**Wynik programu**  " + signal,
+                          "**Komentarz autora**  " + why, "> **Propozycja odpowiedzi**  " + reply])
+        lines.append("</details>")
+    lines.extend(["## Co sprawdzić w swojej firmie?",
+                  "Przy najbliższej odpowiedzi AI zapytaj, **czego dotyczy obietnica, kogo obejmuje i jakiego potwierdzenia jeszcze brakuje**. Gdy źródło tego nie rozstrzyga, poproś o wyjaśnienie przed wysłaniem.",
+                  "Przykłady są fikcyjne. Program porównał tylko cytat z dokumentem i wybranymi regułami. Decyzje i omówienia przygotowali autorzy. Niczego tu nie wysyłasz.",
+                  "[Przeprowadź pokaz z zespołem](ROZMOWA_PL.md) · [Sprawdź własne cytaty lokalnie](../START_PL.md) · [Pobierz demonstrator z licznikiem postępu](https://github.com/nowakjakub88-skytechAI/skytech-ai-reliability/raw/refs/heads/main/demo/SKYTECH_Biznes_PL.html)"])
+    return "\n\n".join(lines) + "\n"
+
+
 if __name__ == "__main__":
     (HERE / "SKYTECH_Biznes_PL.html").write_text(build(), encoding="utf-8", newline="\n")
+    (HERE / "POKAZ_PL.md").write_text(walkthrough(), encoding="utf-8", newline="\n")

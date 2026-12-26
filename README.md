@@ -2,7 +2,11 @@
 
 Check whether a quotation from a retrieval-augmented generation (RAG) pipeline occurs in the document it cites. Offline Python CLI with no dependencies, API calls or model downloads.
 
-## [Czy wysłać tę odpowiedź?](demo/SKYTECH_Biznes_PL.html) · 0.23.0
+## [Czy wysłać tę odpowiedź? Otwórz pokaz online](demo/POKAZ_PL.md)
+
+Porównaj dwie oferty i rozwiń wynik bez instalowania programu. [Karta do rozmowy z zespołem](demo/ROZMOWA_PL.md)
+
+### [Wersja HTML z licznikiem postępu](demo/SKYTECH_Biznes_PL.html)
 
 Pobierz plik HTML przyciskiem **Download raw file** i otwórz go w przeglądarce. Wybierz branżę, przeczytaj ofertę i zdecyduj, czy szkic nadaje się do wysłania. Porównaj drugą ofertę przy tym samym cytacie. Sześć fikcyjnych sytuacji działa lokalnie bez instalacji i bez klucza API.
 
