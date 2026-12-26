@@ -9,6 +9,20 @@ Check whether a quotation from a retrieval-augmented generation (RAG) pipeline o
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
+## Check omitted conditions (0.16.0)
+
+    python check.py --document-guard --review-conditions --explain sources.json demo.jsonl
+
+Use `review_conditions=True` in diagnose, classify, verify or audit_answer. This optional check runs on eligible occurrences. One flagged occurrence is enough for review_context (CLI exit 1, RAG hold). Negation, draft and competing-value warnings keep priority. Existing profiles remain unchanged unless enabled.
+
+| Source | Excerpt | Reason |
+|---|---|---|
+| Up to 15% | 15% | limit_before |
+| They ruled out immediate access. | immediate access | restriction_before |
+| Dostawa gratis jeśli kupisz zestaw | Dostawa gratis | condition_after |
+
+Inspect the surrounding passage and include the actual condition. Only selected adjacent Polish and English expressions are checked. The numeric rule needs a leading decimal digit. Expressions like “from 2025” can trigger unnecessary review. Conditions separated by another sentence, skipped words or unusual punctuation may be missed. The checker cannot decide whether a condition is satisfied.
+
 ## Diagnose transcription differences (0.15.0)
 
     python check.py --typography --document-guard --html-report hints.html sources.json demo.jsonl
@@ -246,7 +260,7 @@ Use `reason` for routing and `explanation` for display. The messages are fixed s
 | match | literal_match |
 | missing_quote | text_absent, numeric_boundary, word_boundary, quantity_boundary, monetary_boundary or an optional transcription hint listed above |
 | review_negation | adjacent_negation, context_marker |
-| review_context | draft_marker, competing_value |
+| review_context | draft_marker, competing_value, limit_before, restriction_before, condition_after |
 | unknown_source | unknown_source |
 | invalid_row | invalid_row |
 

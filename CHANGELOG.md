@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.16.0
+
+- Add optional adjacent condition, exception and limit checks in the CLI and Python interfaces. Existing profiles retain their defaults.
+
 ## 0.15.0
 
 - Add optional Unicode transcription hints to CLI, HTML and RAG diagnostics. Preserve existing verdicts, defaults and the original RAG punctuation option.
