@@ -49,7 +49,7 @@ The demo embeds decisions computed by the Python checker. Explanatory notes are 
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
-## Check omitted conditions (0.19.0)
+## Check omitted conditions (0.19.1)
 
     python check.py --document-guard --review-conditions --explain sources.json demo.jsonl
 
@@ -61,7 +61,7 @@ Use `review_conditions=True` in diagnose, classify, verify or audit_answer. This
 | They ruled out immediate access. | immediate access | restriction_before |
 | Dostawa gratis jeśli kupisz zestaw | Dostawa gratis | condition_after |
 
-Inspect the surrounding passage and include the actual condition. Selected Polish and English cues can also follow a sentence break immediately after the quote, with or without the final punctuation in the quote. For example, “Wstęp wolny. Nie dotyczy sobót.” triggers condition_after for “Wstęp wolny”. A generic next sentence starting with “If” does not. Numeric limits accept a leading decimal digit or a selected currency prefix such as £ or USD followed by an amount. Expressions like “from 2025” can trigger unnecessary review. Conditions separated by another sentence, skipped words or unusual punctuation may be missed. The checker cannot decide whether a condition is satisfied.
+Inspect the surrounding passage and include the actual condition. Selected Polish and English cues can also follow a sentence break immediately after the quote, with or without the final punctuation in the quote. For example, “Wstęp wolny. Nie dotyczy sobót.” triggers condition_after for “Wstęp wolny”. Polish examples include “Wstęp wolny po okazaniu biletu” and “Transport gratis. Wyjątek stanowią wyspy.” A generic next sentence starting with “If” does not. Numeric limits accept a leading decimal digit or a selected currency prefix such as £ or USD followed by an amount. Expressions like “from 2025” can trigger unnecessary review. Conditions separated by another sentence, skipped words or unusual punctuation may be missed. The checker cannot decide whether a condition is satisfied.
 
 ## Diagnose transcription differences (0.15.0)
 

@@ -2,6 +2,11 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.19.1
+
+- Extend optional Polish limit, eligibility and exception cues. Keep generic follow-up sentences outside the rule.
+- Keep Unicode code points intact at both demo preview edges. Make the context keyboard focusable, label field limits and guard against oversized input and paste.
+
 ## 0.19.0
 
 - Expand opt-in condition review for price thresholds, currency prefixes, adjacent eligibility restrictions and selected explicit exceptions in the following sentence. No change to default profiles or reason codes.

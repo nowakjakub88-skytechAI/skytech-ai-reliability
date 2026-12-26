@@ -50,6 +50,18 @@ class DemoTests(unittest.TestCase):
           check(!excerpt.querySelector('img') && excerpt.querySelector('mark').textContent==='<img>');
           window.onbeforeprint();check(!get('printout').textContent.includes('prywatne'));
           fragment.dispatchEvent(new Event('input'));check(!output.textContent&&!excerpt.textContent);
+          const flank='x'.repeat(119);
+          enter('a😀'+flank+'Q'+flank+'😀b','Q');
+          check(excerpt.textContent==='…😀'+flank+'Q'+flank+'😀…');
+          excerpt.focus();check(document.activeElement===excerpt);
+          check(enter('a'.repeat(50001),'a').startsWith('Przekroczono'));
+          check(!excerpt.textContent);
+          check(enter('a','a'.repeat(4001)).startsWith('Przekroczono'));
+          check(enter('a'.repeat(50000),'a'.repeat(4000)).startsWith('Kilka'));
+          let cancelled=false;
+          fragment.setSelectionRange(0,0);
+          fragment.onpaste({clipboardData:{getData:()=> 'z'},preventDefault:()=>{cancelled=true}});
+          check(cancelled&&!excerpt.textContent&&output.textContent.startsWith('Wklejenie'));
           get('load').click();check(original.value===data.cases[+example.value].source);
           get('clear').click();check(!original.value&&!fragment.value&&document.activeElement===original);
           document.body.dataset.test='passed';
