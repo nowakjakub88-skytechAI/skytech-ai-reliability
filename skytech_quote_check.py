@@ -416,8 +416,62 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
     return int(errors > 0)
 
 
+def _demo(target):
+    """Run a known four-row audit in a new directory without user input."""
+    from contextlib import redirect_stdout
+    from skytech_report import Report
+
+    docs = {"oferta-v2": "Dostawa gratis tylko dla firm. Odbiór osobisty jest bezpłatny."}
+    items = [
+        ("oferta-v2", "Odbiór osobisty jest bezpłatny."),
+        ("oferta-v2", "Dostawa gratis"),
+        ("oferta-v2", "Dostawa trwa 24 godziny."),
+        ("oferta-v1", "Dostawa gratis"),
+    ]
+    expected = ["match", "review_context", "missing_quote", "unknown_source"]
+    args = argparse.Namespace(html_report=target / "raport.html", report_language="pl",
+                              document_guard=True, review_conditions=True, strict_units=False,
+                              accounting=False, review_context=False, strict_numbers=False,
+                              whole_words=False, check_negation=False, typography=False)
+    try:
+        target.mkdir(mode=0o700)
+    except FileExistsError:
+        print("Demo needs a new directory. Choose another name.", file=sys.stderr)
+        return 2
+    except OSError:
+        print("Cannot create demo directory. Check parent and permissions.", file=sys.stderr)
+        return 2
+    try:
+        with (target / "sources.json").open("x", encoding="utf-8") as out:
+            json.dump(docs, out, ensure_ascii=False, indent=2)
+        with (target / "quotes.jsonl").open("x", encoding="utf-8") as out:
+            for source, quote in items:
+                print(json.dumps(dict(source=source, quote=quote), ensure_ascii=False), file=out)
+        with (target / "quotes.jsonl").open(encoding="utf-8") as rows, \
+                (target / "results.jsonl").open("x+", encoding="utf-8") as results, Report(args) as report:
+            with redirect_stdout(results):
+                code = verify(docs, rows, document_guard=True, review_conditions=True,
+                              explain=True, report=report)
+            results.seek(0)
+            if code != 1 or [json.loads(row)["status"] for row in results] != expected:
+                raise ValueError("unexpected demo result")
+            report.save()
+    except (ValueError, OSError):
+        print("Incomplete demo. Check file permissions and hard-link support. Retry in a new directory.",
+              file=sys.stderr)
+        return 2
+    print("Demo OK. Three flags are intentional. Open raport.html in the new directory.", file=sys.stderr)
+    return 0
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     epilog="First run: skytech-quote-check --demo NEW_DIRECTORY")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.21.0")
+    if sys.argv[1:2] == ["--demo"]:
+        parser.add_argument("--demo", type=Path, required=True, metavar="NEW_DIRECTORY",
+                            help="Create synthetic inputs, results and a Polish HTML report")
+        return _demo(parser.parse_args().demo)
     parser.add_argument("--report-language", choices=("en", "pl"),
                         help="HTML report language (default en). Polish includes a review plan")
     parser.add_argument("--html-report", type=Path, metavar="NEW.html",
