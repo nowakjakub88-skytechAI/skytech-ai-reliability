@@ -1,87 +1,360 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
-<title>Czy wysłać tę odpowiedź? · SKYTECH</title>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a101d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Przed wysłaniem · SKYTECH Reliability</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#112745;font:17px/1.5 system-ui,sans-serif}
-main{width:min(1090px,93%);margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{padding:21px 0;border-bottom:1px solid #c5d2e0;font-weight:800;letter-spacing:1px;font-size:15px}
-svg{vertical-align:middle;margin-right:8px}small,footer,summary{font-size:14px;color:#425875;letter-spacing:0;font-weight:500}
-h1{font-size:clamp(31px,5vw,53px);letter-spacing:-.045em;line-height:1.12;margin:28px 0 8px}
-p{margin:6px 0 18px}button{font:inherit;font-weight:620;font-size:16px;border:1px solid #8da3bc;border-radius:11px;background:white;color:#163554;padding:12px 17px;cursor:pointer}
-button:hover{border-color:#0461bc;box-shadow:0 2px 6px #09335a22}button:focus-visible,summary:focus-visible,h2:focus{outline:3px solid #ee8500;outline-offset:3px}
-nav{margin:24px 0 16px}nav button{flex:1 1 190px}
-nav button[aria-pressed=true],.primary{background:#1055cb;border-color:#1055cb;color:white}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}section,aside{padding:clamp(18px,3vw,30px);border-radius:18px;background:white;border:1px solid #d6e0ea}
-section:first-child{background:#102844;color:#fff;border-color:#102844}
-h2{font-size:23px;line-height:1.3;margin:0 0 12px}h3{margin:0 0 10px;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#466180}
-section:first-child h3{color:#92dafa}#draft{font-weight:600;font-size:20px;margin:0}
-hr{border:none;border-top:1px solid #435973;margin:22px 0}mark{background:#ffe5a2;color:#332505;border-radius:3px}
-#source{font-size:20px;line-height:1.6}#switch{font-size:14px;padding:8px 12px}
-#decision{margin:18px 0}#decision h2{margin:0}.row button{flex:auto}
-#feedback{margin:16px 0;border-left:5px solid #117269}
-#reply{padding:16px;background:#edf7f6;color:#0b4d48;border-radius:10px}
-#engine{color:#364e6c;font-size:16px}footer{margin:20px 0 32px}summary{cursor:pointer;font-weight:700}
-@media(max-width:720px){.grid{grid-template-columns:1fr}nav{gap:6px}nav button{flex:1 1 30%;font-size:14px;padding:9px 5px}#decision h2{width:100%;margin-bottom:6px}#source,#draft{font-size:18px}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#131d32;--muted:#515e72;--blue:#174ede;--rule:#d8dfe9;--pad:clamp(28px,3.8vw,56px)}
+body{margin:0;color:#f6f9ff;background:#0a101d;font:1rem/1.5 "Segoe UI",Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(1160px,91%);margin:0 auto}
+header,nav,.row,.brand,.head-actions,.tabs,.meter,.label,footer,.pair{display:flex;align-items:center}
+header,nav,.row,footer{justify-content:space-between}
+button{color:inherit;font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;line-height:1.2;transition:background .15s,color .15s,box-shadow .15s}
+button:focus-visible,summary:focus-visible{outline:3px solid #ff9a37;outline-offset:3px}
+:focus:not(:focus-visible),[tabindex="-1"]:focus{outline:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{height:clamp(76px,10.5vh,100px);border-bottom:1px solid #293142}
+.brand{font-size:1.18rem;letter-spacing:.06em;font-weight:800;gap:11px}
+.brand svg{height:36px;width:38px;stroke:none}
+.brand span{border-left:1px solid #475062;padding-left:16px;margin-left:4px;color:#bfccdf;letter-spacing:-.02em;font-size:1.04rem;font-weight:450}
+.head-actions{gap:20px;color:#d4deed}
+.head-actions button{font-size:.92rem;font-weight:500}
+.head-actions button:hover,.tabs button:hover,footer button:hover{color:white}
+#reset{width:44px;color:#b9c9dd;border:1px solid #344057;border-radius:50%}
+#reset:hover{background:#26314a;color:white}
+nav{margin:clamp(22px,3.6vh,42px) 0 20px;gap:16px}
+.tabs{gap:clamp(12px,2.4vw,36px)}
+.tabs button{position:relative;font-size:1rem;font-weight:500;color:#abb8cd;padding:0 2px 6px}
+.tabs button[aria-pressed=true]{color:white;font-weight:600}
+.tabs button[aria-pressed=true] svg{color:#75a7ff}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;left:1px;right:1px;height:3px;background:#5685ff;border-radius:3px}
+.tabs .short{display:none}
+.meter{gap:12px;color:#ccd6e5;font-size:.875rem;font-variant-numeric:tabular-nums}
+#track{display:flex;gap:4px}
+#track i{display:block;width:18px;height:5px;border-radius:2px;background:#364058}
+#track .done{background:#6f9bff}
+.sheet{display:grid;grid-template-columns:41% 59%;border-radius:20px;overflow:hidden;background:#fafbfd;box-shadow:0 20px 60px #0003}
+.scene{position:relative;display:flex;align-items:flex-end;isolation:isolate;background:#061023;overflow:hidden}
+.scene img,.scene:after{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-2}
+.scene img{object-position:center 73%}
+.scene img[data-art=sklep]{object-position:center 60%}
+.scene img[data-art=sala]{object-position:center 10%}
+.scene:after{content:"";z-index:-1;background:linear-gradient(180deg,transparent 31%,#030d1c1c 43%,#030c1bbe 63%,#030c1bf5 88%,#030c1b 100%)}
+.copy{padding:42px clamp(28px,3vw,46px) 44px}
+h1,h2,p{margin:0;text-wrap:pretty}
+h1,h2{font-weight:650;line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
+.scene h2{font-size:clamp(2rem,3.2vw,2.9rem);color:white;margin:.32em 0}
+#question{font-size:clamp(1.05rem,1.35vw,1.25rem);color:#e4ebf6;line-height:1.48}
+.label{font-size:.875rem;gap:8px;font-weight:650;line-height:1.25}
+.copy .label{font-weight:600;color:#c0d8ff}
+.work{color:var(--ink);display:flex;flex-direction:column;min-width:0;min-height:clamp(520px,65vh,635px);padding:clamp(32px,5vh,52px) var(--pad) clamp(30px,5vh,48px)}
+.work h1,.work h2{font-size:clamp(2rem,3vw,2.8rem)}
+.sub{color:var(--muted);font-size:1.03rem;margin-top:10px}
+#decision,#feedback{display:flex;flex-direction:column;flex:1}
+.draft{margin:clamp(26px,4vh,42px) 0 0;padding:0 0 clamp(20px,3.1vh,32px);border-bottom:1px solid var(--rule)}
+.work .label{color:#314462;font-size:.9375rem}
+.work .label svg{color:var(--blue)}
+#draft{margin-top:11px;font-size:clamp(1.23rem,1.55vw,1.45rem);line-height:1.4;letter-spacing:-.018em;font-weight:550}
+.offer{margin:clamp(12px,1.8vh,22px) 0 24px}
+#switch{font-size:.875rem;color:var(--blue);gap:6px;padding:0 3px}
+#switch svg{width:17px}
+#switch:hover{text-decoration:underline;text-underline-offset:4px}
+#source,#reply{font-size:clamp(1.06rem,1.3vw,1.19rem);line-height:1.58;margin-top:6px;color:#293951}
+mark{color:#101c38;background:#ffe69a;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 0}
+.pair{margin-top:auto;gap:14px}
+#inspect{font-size:.92rem;color:#164ac7;min-height:44px;margin:6px 0 -7px}
+#inspect:hover span{text-decoration:underline;text-underline-offset:4px}
+#inspect svg{width:18px}
+#inspect[aria-expanded=true]{color:#365175}
+#trace{color:#2c4366;font-size:.95rem;margin:10px 0 3px;padding-left:13px;border-left:3px solid #618aff;line-height:1.45}
+.signal strong{display:block;color:#26416b;font-size:.875rem;margin-bottom:3px}
+#source .condition{background:#ffdfca;color:#652713;text-decoration:underline;text-underline-offset:3px}
+.offer{margin-bottom:20px}
+@media(min-width:861px){.work{min-height:clamp(546px,65vh,635px)}}
+.action{min-height:54px;padding:12px 14px;flex:1;font-size:1rem;border-radius:10px;border:1px solid #b6c1d4;background:white;color:#1b2c47}
+.action:hover{background:#e8eefb;border-color:#94a8ce}
+.primary{border-color:var(--blue);background:var(--blue);color:white;box-shadow:0 3px 6px #1f55d422}
+.primary:hover{background:#0d3aba;border-color:#0d3aba}
+footer{padding:22px 0 28px;color:#a6b3ca;font-size:.875rem;gap:8px;flex-wrap:wrap}
+footer span{display:inline-flex;gap:8px;align-items:center}
+footer svg{width:17px;height:17px}
+footer button{font-size:.875rem;font-weight:500;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+#feedback .verdict{margin-bottom:18px;color:#087059;font-weight:650;display:flex;align-items:center;gap:8px}
+#feedback.review .verdict{color:#9a4707}
+#why{font-size:1.09rem;margin-top:14px;color:#35415b}
+#engine{color:#1e427c;font-size:.96rem;line-height:1.5}
+.signal{margin:20px 0 22px;background:#e8f0ff;border-radius:9px;padding:14px 18px;display:flex;align-items:flex-start;gap:12px}
+.signal svg{color:#164eca;margin-top:2px}
+#reply{margin-bottom:26px}
+#back{flex:0 0 auto;min-width:120px}
+dialog{background:white;color:var(--ink);padding:32px 36px;border:0;width:min(510px,92vw);border-radius:18px;box-shadow:0 16px 70px #0005}
+dialog::backdrop{background:#040916c9;backdrop-filter:blur(4px)}
+dialog h2{font-size:1.75rem}
+dialog p{margin:16px 0;color:#39465c}
+dialog .pair{margin-top:22px}
+dialog .close{min-width:42px}
+dialog strong{color:#132245}
+dialog ul{padding:0;list-style:none}
+dialog li{padding:12px 0;border-top:1px solid var(--rule)}
+@media(prefers-reduced-motion:no-preference){
+ .enter{animation:appear .24s ease-out}
+ @keyframes appear{from{opacity:.22;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media(min-width:861px) and (max-height:790px){
+ header{height:70px}nav{margin:18px 0 14px}.work{padding-top:30px;padding-bottom:30px;min-height:480px}
+ .draft{margin-top:24px;padding-bottom:20px}.offer{margin:10px 0 22px}footer{padding:14px 0}
+}
+@media(max-width:980px){
+ .meter #track{display:none}.work{--pad:30px}.copy{padding:25px}.tabs{gap:16px}
+}
+@media(max-width:860px){
+ main{max-width:680px}.sheet{grid-template-columns:100%;border-radius:16px}.work{min-height:0}
+ .scene{min-height:246px}.scene img{object-position:center 55%}.scene img[data-art=sala]{object-position:center 34%}
+ .scene:after{background:linear-gradient(90deg,#030c1bfa,#030c1bcd 47%,#030c1b29 85%),linear-gradient(0deg,#030c1b88,transparent)}
+ .copy{width:66%;padding:30px}.tabs .short{display:inline}.tabs .full{display:none}header{height:72px}nav{margin:14px 0}
+ .work{padding:28px}.draft{margin-top:22px;padding-bottom:18px}.offer{margin:10px 0 20px}
+}
+@media(max-width:570px){
+ main{width:calc(100% - 28px)}header{height:62px}.brand{gap:7px;font-size:1rem}.brand svg{width:29px;height:29px}.brand span{display:none}
+ .head-actions{gap:8px}.head-actions button{font-size:.875rem;gap:6px}#reset{border:0;width:36px}
+ .tabs{gap:14px}.tabs button{font-size:.875rem;gap:5px;padding:0 0 3px}.tabs svg{width:17px;height:17px}
+ nav{margin:6px 0 12px;gap:6px}.meter{font-size:.83rem;white-space:nowrap;gap:0}
+ .scene{min-height:207px}.copy{width:100%;padding:20px 20px 21px}.scene h2{font-size:1.85rem;margin:6px 0}
+ .scene img{width:75%;left:auto;object-position:center 52%}.scene img[data-art=sklep]{object-position:center 43%}
+ .scene:after{background:linear-gradient(90deg,#061023 25%,#061023ac 49%,#06102300 87%),linear-gradient(0deg,#030c1bfa 3%,#030c1bbf 36%,transparent 80%)}
+ #question{line-height:1.38;font-size:1rem}.copy .label{font-size:.83rem}
+ .work{padding:23px 20px 21px}.work h1,.work h2{font-size:clamp(1.56rem,6.6vw,2rem)}
+ .sub{font-size:1rem;margin-top:7px;line-height:1.35}.draft{margin-top:20px;padding-bottom:16px}
+ #draft{font-size:1.125rem;margin-top:7px}#source,#reply,#why{font-size:1rem;line-height:1.48}
+ .offer{margin:5px 0 20px}#source{margin-top:0}.work .label{font-size:.875rem}
+ .pair{gap:8px}.action{font-size:.9rem;min-height:50px;padding:9px 5px;gap:5px}.action svg{width:17px;height:17px}
+ #back{min-width:80px}.signal{padding:13px;font-size:.94rem;margin:14px 0 18px}#engine{font-size:.94rem}
+ footer{padding:14px 2px 18px;font-size:.8125rem;gap:2px}dialog{padding:22px}
+}
+@media(max-width:385px){
+ .tabs svg,.action svg,#switch svg,.head-actions #help svg{display:none}
+ .work .label,#switch{font-size:.86rem}.work .row .label svg{display:none}
+ .action{font-size:.875rem}.copy,.work{padding-left:16px;padding-right:16px}.brand{letter-spacing:.025em}
+}
 </style></head>
-<body><main>
-<header><span><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1055cb"/><path d="M7 17l6 6L25 9M7 10h8" stroke="white" fill="none" stroke-width="3"/></svg>SKYTECH <small>Reliability</small></span><small id="progress"></small></header>
-<h1>Czy wysłać tę odpowiedź?</h1>
-<p>Porównaj szkic AI z ofertą. Zaznaczony cytat jest prawdziwy. Czy obietnica też?</p>
-<noscript>Do przejścia przez scenki włącz JavaScript.</noscript>
-<nav id="industries" aria-label="Wybierz branżę"></nav>
-<div class="grid">
-<section><h3>Pytanie klienta</h3><p id="question"></p><hr><h3>Szkic AI</h3><p id="draft"></p></section>
-<section><div class="row"><h3 id="version"></h3><button id="switch">Zmień ofertę</button></div><p id="source" aria-live="polite"></p>
-<small>Żółty fragment to cytat wskazany przez AI. Zmień ofertę, aby porównać dwa konteksty tego samego cytatu.</small></section>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7m-7 5h5"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 13-13a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1zM14 6l4 4M13 21h8"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="serwis" viewBox="0 0 24 24"><path d="M3 21V10l6 4v-4l6 4 1-11h4l1 18zM7 17v1m5-1v1m5-1v1"/></symbol>
+<symbol id="sklep" viewBox="0 0 24 24"><path d="M5 10V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M5 18v2m14-2v2"/><path d="M2 12a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="sala" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 40 36" aria-hidden="true"><path fill="#79b5ff" d="M12 2h27l-7 9H5z"/><path fill="#477fff" d="M5 13h27l-7 10H12z"/><path fill="#2458ff" d="M8 25h27l-7 9H1z"/></svg>SKYTECH<span>Reliability</span></div>
+<div class="head-actions"><button id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4.1 2c-1 .7-1.6 1-1.6 2M12 16.5h.01"/></svg>Jak to działa?</button>
+<button id="reset" title="Zacznij od nowa" aria-label="Zacznij od nowa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/></svg></button></div>
+</header>
+<nav aria-label="Wybór scenariusza">
+<div class="tabs" id="industries"></div>
+<div class="meter"><div id="track" aria-hidden="true"></div><span id="progress" aria-live="polite"></span></div>
+</nav>
+<noscript>Włącz JavaScript, aby porównać oferty i zobaczyć omówienie.</noscript>
+<div class="sheet">
+<section class="scene" aria-labelledby="title">
+<img alt="" id="photo">
+<div class="copy">
+<div class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 4V7a3 3 0 0 1 3-3zM7 9h10m-10 4h6"/></svg>Wiadomość klienta</div>
+<h2 id="title"></h2><p id="question"></p>
 </div>
-<aside id="decision"><div class="row"><h2 id="decisionTitle">Twoja decyzja</h2><button id="hold">Popraw szkic</button><button class="primary" id="send">Można wysłać</button></div></aside>
-<aside id="feedback" hidden><h2 id="result" tabindex="-1"></h2><h3>Wynik programu</h3><p id="engine"></p>
-<h3>Wyjaśnienie autora</h3><p id="why"></p><h3>Propozycja odpowiedzi</h3><p id="reply"></p>
-<div class="row"><button id="reset">Zacznij od nowa</button><button id="next" class="primary">Następna sytuacja</button></div></aside>
-<footer><details><summary>Jak powstały wyniki?</summary><p>Program SKYTECH 0.23.0 sprawdził wcześniej dosłowne cytaty i wybrane ograniczenia w źródłach w trybie document_guard z review_conditions. Program nie otrzymał pytania ani szkicu odpowiedzi. Autorzy przygotowali decyzje i omówienia. Dopasowanie cytatu nie potwierdza sensu odpowiedzi.</p></details>
-<p>Ćwiczenie na fikcyjnych danych. Żadna wiadomość nie zostanie wysłana. Postęp jest przechowywany tylko do odświeżenia strony.</p></footer>
-</main><script>
+</section>
+<div class="work">
+<section id="decision">
+<h1 id="decisionTitle" tabindex="-1">Czy wysłać tę odpowiedź?</h1>
+<p class="sub">Sprawdź, czy oferta potwierdza obietnicę AI.</p>
+<div class="draft">
+<div class="label"><svg aria-hidden="true"><use href="#pen"/></svg>Szkic odpowiedzi AI</div>
+<p id="draft"></p>
+</div>
+<div class="offer">
+<div class="row"><div class="label"><svg aria-hidden="true"><use href="#doc"/></svg><span id="version"></span></div>
+<button id="switch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h15l-4-4M19 16H4l4 4"/></svg><span id="switchLabel"></span></button></div>
+<p id="source" aria-live="polite"></p>
+<button id="inspect" aria-controls="trace" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11 2 2 4-4"/></svg><span id="inspectLabel">Pokaż wynik SKYTECH</span></button>
+<p id="trace" hidden aria-live="polite"></p>
+</div>
+<div class="pair">
+<button class="action" id="hold"><svg aria-hidden="true"><use href="#pen"/></svg>Popraw szkic</button>
+<button class="action primary" id="send"><svg aria-hidden="true"><use href="#check"/></svg>Można wysłać</button>
+</div>
+</section>
+<section id="feedback" hidden>
+<div class="verdict"><svg aria-hidden="true"><use id="icon" href="#check"/></svg><span id="result"></span></div>
+<h2 id="lesson" tabindex="-1" aria-describedby="result"></h2>
+<p id="why"></p>
+<div class="signal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11 2 2 4-4"/></svg><p><strong>Wynik SKYTECH</strong> <span id="engine"></span></p></div>
+<div class="label">Propozycja odpowiedzi</div><p id="reply"></p>
+<div class="pair"><button class="action" id="back">Wróć</button><button class="action primary" id="next"></button></div>
+</section>
+</div>
+</div>
+<footer><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Symulacja na fikcyjnych danych. Niczego nie wysyłasz.</span><button id="method">Co sprawdza SKYTECH?</button></footer>
+</main>
+<dialog id="info" aria-labelledby="infoTitle">
+<div class="row"><h2 id="infoTitle">Jak to działa?</h2><button class="close" aria-label="Zamknij"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+<div id="how">
+<p>Przeczytaj wiadomość klienta i szkic odpowiedzi. W ofercie wyróżniliśmy <mark>cytat wskazany przez AI</mark>. Sprawdź, co wynika z całego zdania.</p>
+<p>Wybierz <strong>Popraw szkic</strong> albo <strong>Można wysłać</strong>. Po decyzji zobaczysz jej omówienie i przykładową odpowiedź. Druga oferta zmienia warunki przy tym samym cytacie.</p>
+<p>Wynik SKYTECH możesz podejrzeć przed podjęciem decyzji. Masz trzy branże i po dwie oferty. Możesz przełączać je w dowolnej kolejności. Odświeżenie strony zeruje postęp.</p>
+</div>
+<div id="about" hidden>
+<p><strong>Program</strong> wyszukuje cytat w dokumencie i sprawdza wybrane sygnały, np. warunek występujący tuż za cytatem. W tym pokazie widzisz wyniki wcześniej obliczone przez SKYTECH AI Reliability.</p>
+<p><strong>Człowiek</strong> ocenia całą obietnicę. Program nie otrzymał pytania klienta ani szkicu AI. Decyzje, wyjaśnienia i propozycje odpowiedzi przygotowali autorzy scenariuszy.</p>
+<p>Dosłowny cytat może dotyczyć innej czynności. Brak ostrzeżenia nie oznacza zgody na wysłanie wiadomości.</p>
+</div>
+<div id="again" hidden><p>Dotychczasowe decyzje zostaną wyzerowane. Pierwszą sceną będzie awaria na linii.</p></div>
+<div id="summary" hidden><p id="score"></p><ul id="lessons"></ul><p>Przed wysłaniem odpowiedzi sprawdź czynność, warunki i wymagane potwierdzenia.</p></div>
+<div class="pair"><button class="action close" id="cancel" hidden>Wróć</button><button class="action primary" id="confirm">Rozumiem</button></div>
+</dialog>
+<script>
 const cases=__CASES__;
 const by=id=>document.getElementById(id);
-let current=0, variant=0;
-const seen=new Set();
-const key=()=>current*2+variant;
 const put=(id,value)=>by(id).textContent=value;
-function progress(){put('progress','Sprawdzono '+seen.size+' z '+cases.length*2)}
-function show(focus=false){
+const order=[3,2,0,1,5,4];
+const offers=cases.flatMap(c=>c.offers);
+const labels=['Sklep','Serwis','Sala'];
+const lessons=[
+ 'Bezpłatne wniesienie wymaga windy','Wniesienie jest w cenie',
+ 'Cztery godziny na naprawę','Cztery godziny na kontakt',
+ 'Trzeci mikrofon wymaga potwierdzenia','Trzeci mikrofon jest zapewniony'
+];
+let current,variant;
+const seen=new Map();
+const key=()=>current*2+variant;
+const first=i=>order.find(n=>Math.floor(n/2)===i);
+const total=order.length;
+function progress(){
+ put('progress',seen.size+' / '+total);
+ by('progress').setAttribute('aria-label','Ocenione oferty: '+seen.size+' z '+total);
+ by('track').replaceChildren(...order.map(n=>{
+  const tick=document.createElement('i');
+  if(seen.has(n))tick.className='done';
+  return tick;
+ }));
+}
+function focusPart(id){
+ const el=by(id);
+ el.focus({preventScroll:true});
+ if(el.getBoundingClientRect().top<0||by('hold').getBoundingClientRect().bottom>innerHeight||
+    by('next').getBoundingClientRect().bottom>innerHeight){
+  el.closest('.work').scrollIntoView({block:'nearest'});
+  if(el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start'});
+ }
+}
+function enter(id){
+ const el=by(id);
+ el.classList.remove('enter');
+ void el.offsetWidth;
+ el.classList.add('enter');
+}
+function show(n,mode='initial'){
+ const changed=current!==Math.floor(n/2);
+ current=Math.floor(n/2);variant=n%2;
  const c=cases[current],v=c.variants[variant];
- for(const prop of ['question','draft'])put(prop,c[prop]);
- put('version','Oferta '+(variant?'B':'A')+' · '+c.title);
+ if(changed){
+  by('photo').src=c.picture;by('photo').dataset.art=c.image;
+  for(const prop of ['title','question','draft'])put(prop,c[prop]);
+  if(mode!=='initial')enter('photo');
+ }
+ put('version','Oferta '+offers[n]);
+ put('switchLabel','Zmień ofertę');
  const i=v.source.indexOf(c.quote),mark=document.createElement('mark');
  mark.textContent=c.quote;
- by('source').replaceChildren(v.source.slice(0,i),mark,v.source.slice(i+c.quote.length));
- [...by('industries').children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===current)));
- for(const id of ['result','engine','why','reply'])put(id,'');
+ const tail=document.createElement('span');
+ tail.textContent=v.source.slice(i+c.quote.length);
+ by('source').replaceChildren(v.source.slice(0,i),mark,tail);
+ by('trace').hidden=true;put('trace','');put('inspectLabel','Pokaż wynik SKYTECH');
+ by('inspect').setAttribute('aria-expanded','false');
+ for(const b of by('industries').children)b.setAttribute('aria-pressed',String(Number(b.dataset.id)===current));
+ for(const id of ['result','lesson','engine','why','reply'])put(id,'');
  by('feedback').hidden=true;by('decision').hidden=false;progress();
- if(focus)by('industries').children[current].focus();
+ if(mode==='offer')enter('source');
+ if(mode==='next'){
+  enter('decision');
+  if(changed){document.querySelector('.tabs').scrollIntoView({block:'nearest'});by('industries').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+  else focusPart('decisionTitle');
+ }
 }
 function decide(send){
- const v=cases[current].variants[variant];
- seen.add(key());progress();
- put('result',(send===v.send?'Trafna decyzja. ':'Sprawdź jeszcze raz. ')+(v.send?'Oferta potwierdza obietnicę.':'Szkic wymaga poprawki.'));
- put('engine',v.reason==='condition_after'?'Po cytacie jest warunek. Przeczytaj dalszą część zdania.':'Znaleziono cytat bez ostrzeżenia. Sprawdź, czego dotyczy.');
+ const v=cases[current].variants[variant],right=send===v.send;
+ if(!seen.has(key()))seen.set(key(),right);
+ progress();
+ put('result',(right?'Trafna decyzja':'Sprawdź jeszcze raz')+' · '+by('version').textContent);
+ by('icon').setAttribute('href',right?'#check':'#x');
+ by('feedback').classList.toggle('review',!right);
+ put('lesson',lessons[key()]);
+ put('engine',v.reason==='condition_after'?'Wykryto warunek po cytacie. Warto sprawdzić, czy klient go spełnia.':'Znaleziono cytat bez ostrzeżeń. Program nie oceniał całej odpowiedzi.');
  put('why',v.why);put('reply',v.reply);
- put('next',seen.size===cases.length*2?'Powtórz ćwiczenie':seen.has(key()^1)?'Kolejna branża':'Porównaj drugą ofertę');
- by('decision').hidden=true;by('feedback').hidden=false;by('result').focus();
+ put('next',seen.size===total?'Zobacz podsumowanie':seen.has(key()^1)?'Kolejny przykład':'Porównaj drugą ofertę');
+ by('decision').hidden=true;by('feedback').hidden=false;
+ enter('feedback');focusPart('lesson');
 }
-cases.forEach((c,n)=>{
- const b=document.createElement('button');b.textContent=c.name;
- b.onclick=()=>{current=n;variant=0;show()};by('industries').append(b);
-});
-by('switch').onclick=()=>{variant=1-variant;show()};
-by('hold').onclick=()=>decide(false);by('send').onclick=()=>decide(true);
-by('reset').onclick=()=>{seen.clear();current=variant=0;show(true)};
-by('next').onclick=()=>{
- if(seen.size===cases.length*2){by('reset').click();return}
- let n=key()^1;
- while(seen.has(n))n=(n+1)%(cases.length*2);
- current=Math.floor(n/2);variant=n%2;show(true);
+for(const i of [1,0,2]){
+ const c=cases[i],b=document.createElement('button');
+ b.dataset.id=i;b.setAttribute('aria-label',c.name);
+ b.innerHTML='<svg aria-hidden="true"><use href="#'+c.image+'"/></svg><span class="full"></span><span class="short"></span>';
+ b.querySelector('.full').textContent=c.name;b.querySelector('.short').textContent=labels[i];
+ b.onclick=()=>show(first(i),'tab');by('industries').append(b);
+}
+function modal(page,title){
+ const restart=['again','summary'].includes(page);
+ for(const id of ['how','about','again','summary'])by(id).hidden=id!==page;
+ put('infoTitle',title);
+ by('cancel').hidden=!restart;
+ put('confirm',restart?'Zacznij od nowa':'Wróć do pokazu');
+ by('confirm').onclick=()=>{
+  by('info').close();
+  if(restart){seen.clear();show(order[0],'next')}
+ };
+ by('info').showModal();
+}
+function finish(){
+ const count=[...seen.values()].filter(Boolean).length;
+ put('score','Trafne decyzje przy pierwszym podejściu: '+count+' z '+total+'.');
+ by('lessons').replaceChildren(...[1,0,2].map((i,n)=>{
+  const li=document.createElement('li'),b=document.createElement('strong');
+  b.textContent=cases[i].name+'. ';
+  li.append(b,['Termin kontaktu i termin naprawy to dwa różne zobowiązania.','Sam próg cenowy może nie wystarczyć do darmowego wniesienia.','Możliwość zamówienia sprzętu nie gwarantuje rezerwacji.'][n]);
+  return li;
+ }));
+ modal('summary','Wszystkie oferty sprawdzone');
+}
+by('inspect').onclick=()=>{
+ const v=cases[current].variants[variant],open=by('trace').hidden;
+ const flag=v.reason==='condition_after';
+ by('inspect').setAttribute('aria-expanded',String(open));
+ put('inspectLabel',open?'Ukryj wynik SKYTECH':'Pokaż wynik SKYTECH');
+ by('source').lastElementChild.classList.toggle('condition',open&&flag);
+ by('trace').hidden=!open;
+ put('trace',!open?'':flag?
+ 'Program znalazł cytat i wykrył po nim warunek. Przeczytaj podkreśloną końcówkę zdania.':
+ 'Program znalazł zaznaczony cytat w ofercie. Brak ostrzeżeń. Oceń jeszcze, czy sens odpowiedzi zgadza się z całym zapisem.');
+ if(open)by('trace').scrollIntoView({block:'nearest'});
 };
-show();
+by('switch').onclick=()=>show(key()^1,'offer');
+by('hold').onclick=()=>decide(false);by('send').onclick=()=>decide(true);
+by('back').onclick=()=>show(key(),'next');
+by('reset').onclick=()=>seen.size?modal('again','Zacząć od nowa?'):show(order[0],'next');
+by('help').onclick=()=>modal('how','Jak to działa?');
+by('method').onclick=()=>modal('about','Co sprawdza SKYTECH?');
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>by('info').close());
+by('next').onclick=()=>{
+ if(seen.size===total){finish();return}
+ const paired=key()^1;
+ show(!seen.has(paired)?paired:order.find(n=>!seen.has(n)),'next');
+};
+show(order[0]);
 </script></body></html>

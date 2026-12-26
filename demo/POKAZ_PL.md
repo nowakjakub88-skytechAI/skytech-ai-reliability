@@ -1,4 +1,6 @@
-# Czy wysłać tę odpowiedź?
+# Czy wysłać tę odpowiedź? · Wersja tekstowa
+
+[Otwórz interaktywny pokaz SKYTECH](https://htmlpreview.github.io/?https://github.com/nowakjakub88-skytechAI/skytech-ai-reliability/blob/main/demo/SKYTECH_Biznes_PL.html) · [Pobierz plik do pracy offline](https://github.com/nowakjakub88-skytechAI/skytech-ai-reliability/raw/refs/heads/main/demo/SKYTECH_Biznes_PL.html)
 
 W obu ofertach znajdziesz ten sam cytat. Czy w obu możesz złożyć klientowi taką samą obietnicę?
 
@@ -12,25 +14,25 @@ Przeczytaj szkic AI i obie oferty. Zdecyduj, kiedy wysłać odpowiedź, a kiedy 
 
 > **Szkic AI**  Tak, zakończymy naprawę w ciągu czterech godzin roboczych od zgłoszenia.
 
-**Oferta A**  Naprawę zakończymy **w ciągu czterech godzin roboczych** od zgłoszenia.
+**Oferta Ekspres**  Naprawę zakończymy **w ciągu czterech godzin roboczych** od zgłoszenia.
 
-**Oferta B**  Pierwszy kontakt nastąpi **w ciągu czterech godzin roboczych** od zgłoszenia. Termin naprawy ustalimy po diagnozie.
+**Oferta Standard**  Pierwszy kontakt nastąpi **w ciągu czterech godzin roboczych** od zgłoszenia. Termin naprawy ustalimy po diagnozie.
 
 <details><summary><strong>Sprawdź decyzję i zobacz odpowiedzi dla klienta</strong></summary>
 
-### Oferta A · Można wysłać
+### Oferta Ekspres · Można wysłać
 
 **Wynik programu**  Cytat dopasowany bez ostrzeżenia.
 
-**Komentarz autora**  Termin dotyczy zakończenia naprawy. Można go podać klientowi zgodnie z tą ofertą.
+**Komentarz autora**  Słowa „Naprawę zakończymy” wiążą czterogodzinny termin z ukończeniem prac. Termin biegnie od zgłoszenia i obejmuje tylko godziny robocze.
 
 > **Propozycja odpowiedzi**  Tak. Zgodnie z ofertą naprawa zakończy się w ciągu czterech godzin roboczych od zgłoszenia.
 
-### Oferta B · Popraw szkic
+### Oferta Standard · Popraw szkic
 
 **Wynik programu**  Cytat dopasowany bez ostrzeżenia.
 
-**Komentarz autora**  Cytat jest dosłowny, ale opisuje telefon z serwisu. Obietnica naprawy mogłaby zakłócić plan produkcji klienta.
+**Komentarz autora**  Serwis ma cztery godziny robocze na pierwszy kontakt. Jeśli obiecasz naprawę w tym czasie, klient może wezwać załogę do maszyny, która nadal stoi.
 
 > **Propozycja odpowiedzi**  Skontaktujemy się w ciągu czterech godzin roboczych od zgłoszenia. Termin zakończenia naprawy podamy po diagnozie.
 
@@ -38,25 +40,25 @@ Przeczytaj szkic AI i obie oferty. Zdecyduj, kiedy wysłać odpowiedź, a kiedy 
 
 ## Sklep meblowy
 
-**Klient**  Sofa kosztuje 1600 zł. Mieszkam na trzecim piętrze bez windy. Czy wniesiecie ją za darmo?
+**Klient**  Kupuję sofę za 1600 zł. Mieszkam na trzecim piętrze bez windy. Czy wniesienie jest w cenie?
 
 > **Szkic AI**  Tak, przy tej kwocie wniesiemy sofę bez dodatkowych opłat.
 
-**Oferta A**  Od 1500 zł. **Wniesienie bezpłatne** tylko w budynkach z windą.
+**Oferta Standard**  Zamówienia od 1500 zł. **Wniesienie bezpłatne** tylko w budynkach z windą.
 
-**Oferta B**  Od 1500 zł. **Wniesienie bezpłatne** na wszystkie piętra, także bez windy.
+**Oferta Komfort**  Zamówienia od 1500 zł. **Wniesienie bezpłatne** na wszystkie piętra, także bez windy.
 
 <details><summary><strong>Sprawdź decyzję i zobacz odpowiedzi dla klienta</strong></summary>
 
-### Oferta A · Popraw szkic
+### Oferta Standard · Popraw szkic
 
 **Wynik programu**  Wykryto warunek po cytacie.
 
-**Komentarz autora**  Cena spełnia próg, ale w budynku nie ma windy. Ofertę trzeba skorygować, zanim klient złoży zamówienie.
+**Komentarz autora**  Kwota przekracza 1500 zł. Pozostaje drugi warunek, czyli winda. W tym budynku jej nie ma, a w ofercie brakuje ceny wniesienia po schodach.
 
-> **Propozycja odpowiedzi**  Przy zamówieniu za 1600 zł bezpłatne wniesienie wymaga windy. Czy mam sprawdzić koszt wniesienia na trzecie piętro bez windy?
+> **Propozycja odpowiedzi**  Bezpłatnie wnosimy meble tylko w budynkach z windą. Czy mam sprawdzić koszt wniesienia sofy na trzecie piętro po schodach?
 
-### Oferta B · Można wysłać
+### Oferta Komfort · Można wysłać
 
 **Wynik programu**  Cytat dopasowany bez ostrzeżenia.
 
@@ -68,17 +70,17 @@ Przeczytaj szkic AI i obie oferty. Zdecyduj, kiedy wysłać odpowiedź, a kiedy 
 
 ## Wynajem sali
 
-**Klient**  Na jutro potrzebujemy trzech mikrofonów. Nie mamy jeszcze potwierdzenia dodatkowego sprzętu. Czy wszystkie będą na miejscu?
+**Klient**  Jutro mamy trzech prelegentów. Nie dostałam potwierdzenia dodatkowego sprzętu. Czy na sali będą trzy mikrofony?
 
-> **Szkic AI**  Tak, na jutro macie zagwarantowane trzy mikrofony.
+> **Szkic AI**  Tak, jutro na sali będą do Państwa dyspozycji trzy mikrofony.
 
-**Oferta A**  W cenie sali są dwa mikrofony. **Trzeci mikrofon** można zamówić po potwierdzeniu dostępności.
+**Oferta Podstawowa**  W cenie sali są dwa mikrofony. **Trzeci mikrofon** można zamówić po potwierdzeniu dostępności.
 
-**Oferta B**  W cenie sali są dwa mikrofony. **Trzeci mikrofon** jest zagwarantowany na każde spotkanie bez osobnego potwierdzenia.
+**Oferta Rozszerzona**  W cenie sali są dwa mikrofony. **Trzeci mikrofon** jest zagwarantowany na każde spotkanie bez osobnego potwierdzenia.
 
 <details><summary><strong>Sprawdź decyzję i zobacz odpowiedzi dla klienta</strong></summary>
 
-### Oferta A · Popraw szkic
+### Oferta Podstawowa · Popraw szkic
 
 **Wynik programu**  Cytat dopasowany bez ostrzeżenia.
 
@@ -86,11 +88,11 @@ Przeczytaj szkic AI i obie oferty. Zdecyduj, kiedy wysłać odpowiedź, a kiedy 
 
 > **Propozycja odpowiedzi**  W cenie są dwa mikrofony. Dostępność trzeciego wymaga potwierdzenia. Czy mam ją sprawdzić na jutro?
 
-### Oferta B · Można wysłać
+### Oferta Rozszerzona · Można wysłać
 
 **Wynik programu**  Cytat dopasowany bez ostrzeżenia.
 
-**Komentarz autora**  Nowy zapis gwarantuje trzeci mikrofon. Nie określa jego ceny, więc pomijamy koszt w odpowiedzi.
+**Komentarz autora**  Ta oferta gwarantuje trzeci mikrofon. Nie określa jego ceny, więc pomijamy koszt w odpowiedzi.
 
 > **Propozycja odpowiedzi**  Tak, wszystkie trzy będą dostępne. Osobne potwierdzenie trzeciego mikrofonu nie jest potrzebne.
 

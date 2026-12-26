@@ -97,22 +97,40 @@ class DemoTests(unittest.TestCase):
         (() => {
           function check(ok){if(!ok)throw Error('check failed')}
           const click=id=>by(id).click();
-          const expected=[false,true,true,false,false,true];
-          for(let n=0;n<6;n++){
-            check(key()===n && by('source').querySelector('mark').textContent===cases[current].quote);
-            check(by('feedback').hidden && !by('reply').textContent);
+          const sequence=[3,2,0,1,5,4];
+          const expected=[false,true,false,true,true,false];
+          function fit(){
             check(document.documentElement.scrollWidth<=window.innerWidth);
+          }
+          click('help');check(by('info').open && !by('how').hidden);click('confirm');
+          click('method');check(by('info').open && !by('about').hidden);click('confirm');
+          for(let n=0;n<6;n++){
+            check(key()===sequence[n] && by('source').querySelector('mark').textContent===cases[current].quote);
+            check(by('feedback').hidden && !by('reply').textContent && by('trace').hidden);
+            check(by('photo').src.startsWith('data:image/webp;base64,'));
+            fit();
+            click('inspect');
+            check(!by('trace').hidden && by('trace').textContent && seen.size===n);
+            check(!!by('source').querySelector('.condition')===(key()===0));
+            check(by('source').textContent===cases[current].variants[variant].source);
+            fit();
+            click('inspect');check(by('trace').hidden);
             click(expected[n]?'send':'hold');
             check(by('result').textContent.startsWith('Trafna') && by('reply').textContent);
             check(seen.size===n+1 && !by('feedback').hidden);
-            click('next');
+            fit();click('next');
           }
-          check(seen.size===0 && key()===0);
-          by('industries').children[1].click();click('switch');click('send');
+          check(by('info').open && by('score').textContent.includes('6 z 6'));
+          click('cancel');check(seen.size===6);
+          click('next');click('confirm');check(seen.size===0 && key()===3);
+          click('send');
           check(by('result').textContent.startsWith('Sprawdź') && by('engine').textContent.startsWith('Znaleziono'));
-          click('switch');check(!by('reply').textContent);
-          click('switch');click('hold');check(seen.size===1);
-          click('reset');check(!seen.size);
+          click('back');check(!by('reply').textContent);
+          click('hold');check(seen.size===1 && !seen.get(3));
+          by('industries').children[1].click();check(key()===0);
+          click('inspect');click('switch');check(key()===1 && by('trace').hidden);
+          click('reset');click('cancel');check(seen.size===1);
+          click('reset');click('confirm');check(!seen.size && key()===3);
           document.body.dataset.test='passed';
         })()
         </script>"""
