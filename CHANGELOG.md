@@ -2,6 +2,11 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.13.0
+
+- Add a public, offline benchmark with a separate control set, optional timing and CLI parity checks.
+- Open both runner destinations and finish writing counts before showing a successful summary. Separate files cannot be committed atomically. Discard outputs on runner failure.
+
 ## 0.12.0
 
 - Add a composite GitHub Action with three profiles, bounded job summaries and checked/flagged counts. The Python CLI retains its defaults.
