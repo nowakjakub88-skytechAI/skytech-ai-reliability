@@ -110,6 +110,10 @@ The adapter checks the declared slots only. It cannot detect claims absent from 
 
 Profiles mirror the GitHub Action below. Optional `typography=True` adds a `check_punctuation` hint for absent text when selected curly quotes, hyphens or an ellipsis fold to the same substring. It never changes the verdict. The CLI is unchanged.
 
+## Paired PL/EN benchmark (0.22.0)
+
+Run `python benchmark/scope.py --compare benchmark/scope_0181.json` from the checkout. Compare 48 synthetic passages under two profiles, with per-language counts and changed case IDs. The optional conditions profile referred 17 of 24 contradicted claims and 2 of 24 supported claims on this selected regression set. The checker only sees the excerpt and source. [Method and limitations](benchmark/SCOPE.md).
+
 ## Reproduce the benchmark (0.13.0)
 
 Run `python benchmark/run.py` from the checkout. The [benchmark guide](benchmark/README.md) compares three profiles on 36 synthetic examples and explains missed exclusions and unnecessary referrals.

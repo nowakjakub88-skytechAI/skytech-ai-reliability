@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.22.0
+
+- Add a paired PL/EN benchmark, a pinned 0.18.1 baseline, CLI parity tests and optional timing and allocation measurements. No classifier changes.
+
 ## 0.21.0
 
 - Run a self-contained offline first audit with --demo NEW_DIRECTORY and check the CLI version with --version. Add a Polish walkthrough and installed-package checks outside the checkout.
