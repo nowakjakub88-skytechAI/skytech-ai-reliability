@@ -467,7 +467,7 @@ def _demo(target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      epilog="First run: skytech-quote-check --demo NEW_DIRECTORY")
-    parser.add_argument("--version", action="version", version="%(prog)s 0.22.0")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.23.0")
     if sys.argv[1:2] == ["--demo"]:
         parser.add_argument("--demo", type=Path, required=True, metavar="NEW_DIRECTORY",
                             help="Create synthetic inputs, results and a Polish HTML report")

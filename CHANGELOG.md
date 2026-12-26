@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.23.0
+
+- Add a standalone Polish business exercise with three industries, two offers per industry and separate engine diagnostics and author feedback. No changes to the classifier.
+
 ## 0.22.0
 
 - Add a paired PL/EN benchmark, a pinned 0.18.1 baseline, CLI parity tests and optional timing and allocation measurements. No classifier changes.
