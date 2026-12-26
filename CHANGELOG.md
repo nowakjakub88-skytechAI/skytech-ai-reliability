@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.18.0
+
+- Add an optional text snapshot adapter for LangChain, LlamaIndex and Haystack. Check passage IDs and exact revision digests before auditing citations. No SDK dependencies in the checker.
+
 ## 0.17.0
 
 - Add a self-contained Polish demo with 40 precomputed outcomes, filters and a printable selection. No changes to the classifier.

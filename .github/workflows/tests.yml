@@ -44,3 +44,32 @@ jobs:
       - name: Exercise Polish demo filters and print selection in Chrome
         if: matrix.python == '3.12'
         run: SKYTECH_CHROME=1 python -m unittest -v test_demo
+  adapters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - framework: langchain
+            sdk: langchain-core==1.2.11
+          - framework: llamaindex
+            sdk: llama-index-core==0.14.12
+          - framework: haystack
+            sdk: haystack-ai==2.21.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install checker and one SDK
+        env:
+          SDK: ${{ matrix.sdk }}
+        run: python -m pip install . "$SDK"
+      - name: Verify installed adapter with native text objects
+        env:
+          FRAMEWORK: ${{ matrix.framework }}
+          HAYSTACK_TELEMETRY_ENABLED: 'false'
+        run: python -I examples/framework_check.py "$FRAMEWORK"
