@@ -1,5 +1,5 @@
 """Offline RAG evidence checks. Only the application supplies the evidence plan."""
-from skytech_quote_check import clean, diagnose
+from skytech_quote_check import clean, diagnose, typography_hint
 
 
 def _identifier(value):
@@ -22,17 +22,13 @@ def _index(records, fields):
     return result
 
 
-_PUNCTUATION = str.maketrans({"“": '"', "”": '"', "„": '"', "’": "'", "‘": "'",
-                              "…": "...", "‑": "-", "‐": "-"})
-
-
-def audit_answer(chunks, plan, citations, *, profile="document", typography=False):
+def audit_answer(chunks, plan, citations, *, profile="document", typography=False, unicode_hints=False):
     """Check all submitted citations and coverage of application-defined claim slots.
 
     Return positions, statuses and reasons only. Invalid trusted configuration raises
     ValueError. Any hold or exception must stop downstream use of this answer.
     """
-    if profile not in ("literal", "document", "context") or type(typography) is not bool:
+    if profile not in ("literal", "document", "context") or type(typography) is not bool or type(unicode_hints) is not bool:
         raise ValueError("Invalid audit options")
     docs = {key: clean(record["text"]) for key, record in
             _index(chunks, {"id", "text"}).items()}
@@ -73,9 +69,8 @@ def audit_answer(chunks, plan, citations, *, profile="document", typography=Fals
                                           review_context=profile == "context")
                 if status == "match":
                     covered.add(slot)
-                elif typography and reason == "text_absent":
-                    if quote.translate(_PUNCTUATION) in docs[key].translate(_PUNCTUATION):
-                        reason = "check_punctuation"
+                elif reason == "text_absent" and (typography or unicode_hints):
+                    reason = typography_hint(docs[key], quote, legacy=not unicode_hints)
         findings.append(dict(position=position, status=status, reason=reason))
 
     missing = [i for i, key in enumerate(slots, 1) if key not in covered]

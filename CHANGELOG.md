@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.15.0
+
+- Add optional Unicode transcription hints to CLI, HTML and RAG diagnostics. Preserve existing verdicts, defaults and the original RAG punctuation option.
+
 ## 0.14.0
 
 - Add an offline Python RAG adapter with claim coverage, per-claim passage restrictions, optional punctuation hints and a runnable example. No automatic claim approval.

@@ -228,7 +228,70 @@ def matches(body, quote, strict_numbers=False, *, whole_words=False, strict_unit
                     strict_units=strict_units, accounting=accounting) == "match"
 
 
+_PUNCTUATION = str.maketrans({"“": '"', "”": '"', "„": '"', "’": "'", "‘": "'",
+                              "…": "...", "‑": "-", "‐": "-"})
+
+
+_DASHES = {**_PUNCTUATION, ord("—"): "-", ord("–"): "-"}
+_HIDDEN = dict.fromkeys((0x200B, 0x2060, 0x00AD, 0xFEFF))
+_WIDTH = {i: i - 0xFEE0 for i in range(0xFF01, 0xFF5F)}
+_FORMS = {i: unicodedata.normalize("NFKC", chr(i))
+          for i in (*range(0xFB00, 0xFB07), *range(0x2160, 0x2180), 0x2116)}
+
+
+def _decimal(text):
+    return "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
+
+
+def _contains_form(body, quote, transform):
+    # A partial expansion (e.g. just V from Ⅳ) is not a useful suggestion.
+    needle = transform(quote)
+    if not needle.strip():
+        return False
+    folded = transform(body)
+    start = folded.find(needle)
+    if start < 0:
+        return False
+    if len(folded) <= len(body):
+        return True
+    boundaries = bytearray(len(folded) + 1)
+    offset = 0
+    boundaries[0] = 1
+    for char in body:
+        offset += len(transform(char))
+        boundaries[offset] = 1
+    while start >= 0:
+        if boundaries[start] and boundaries[start + len(needle)]:
+            return True
+        start = folded.find(needle, start + 1)
+    return False
+
+
+def typography_hint(body, quote, *, legacy=False):
+    """Suggest one possible transcription difference for an absent literal."""
+    if legacy:
+        return ("check_punctuation" if quote.translate(_PUNCTUATION) in body.translate(_PUNCTUATION)
+                else "text_absent")
+    for reason, transform in (
+        ("check_punctuation", lambda t: t.translate(_DASHES)),
+        ("check_invisible", lambda t: t.translate(_HIDDEN)),
+        ("check_width", lambda t: t.translate(_WIDTH)),
+        ("check_digits", _decimal),
+        ("check_forms", lambda t: t.translate(_FORMS)),
+        ("check_case", str.casefold),
+    ):
+        if _contains_form(body, quote, transform):
+            return reason
+    return "text_absent"
+
+
 REASONS = {
+    "check_punctuation": "Compare quotation marks, dashes and ellipses with the original.",
+    "check_invisible": "Inspect invisible separators and soft hyphens before retyping.",
+    "check_width": "Check for fullwidth letters, digits or symbols.",
+    "check_case": "Check letter case. Identifiers may be case sensitive.",
+    "check_digits": "Compare decimal digit scripts. Verify the complete value.",
+    "check_forms": "Compare ligatures, Roman numerals and the numero sign.",
     "draft_marker": "A draft or provisional marker precedes the quote. Check the approved version.",
     "competing_value": "Another value shares this label. Check which scope applies.",
     "literal_match": "The normalized quote occurs at eligible boundaries. Check the surrounding claim.",
@@ -246,7 +309,7 @@ REASONS = {
 
 def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_words=False,
            document_guard=False, strict_units=False, accounting=False, explain=False, review_context=False,
-           report=None):
+           report=None, typography=False):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("missing sources")
     docs = {}
@@ -276,13 +339,15 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
                                   whole_words=whole_words, document_guard=document_guard,
                                   strict_units=strict_units, accounting=accounting, review_context=review_context,
                                   _index=index)
+                if typography and reason == 'text_absent':
+                    reason = typography_hint(docs[source], quote)
         except (ValueError, KeyError, RecursionError):
             status = reason = "invalid_row"
         errors += status != "match"
         if report is not None:
             report.add(row_number, status, reason, REASONS[reason])
         result = {"line": row_number, "status": status}
-        if explain:
+        if explain or typography:
             result.update(reason=reason, explanation=REASONS[reason])
         print(json.dumps(result))
     if not count:
@@ -297,6 +362,7 @@ def main():
                         help="Save a standalone offline report to a new HTML file")
     parser.add_argument("--review-context", action="store_true",
                         help="Flag draft markers and competing values for human review")
+    parser.add_argument("--typography", action="store_true", help="Explain results and suggest possible transcription differences")
     parser.add_argument("--explain", action="store_true", help="Add reason codes and fixed guidance to JSON output")
     parser.add_argument("--strict-units", action="store_true", help="Protect selected quantities and tolerances")
     parser.add_argument("--accounting", action="store_true", help="Protect currency qualifiers and accounting parentheses")
@@ -331,7 +397,7 @@ def run_check(args, report):
             code = verify(sources, rows, args.strict_numbers, args.check_negation,
                           whole_words=args.whole_words, document_guard=args.document_guard,
                           strict_units=args.strict_units, accounting=args.accounting, explain=args.explain,
-                          review_context=args.review_context, report=report)
+                          review_context=args.review_context, report=report, typography=args.typography)
         if report is not None:
             sys.stdout.flush()
             report.save()
