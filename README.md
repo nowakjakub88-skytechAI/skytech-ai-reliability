@@ -9,6 +9,23 @@ Check whether a quotation from a retrieval-augmented generation (RAG) pipeline o
 
 On Windows you can use py instead of python. The demo deliberately exits 1. Its four synthetic records show a match, a changed deadline, an unknown document and text attributed to the wrong document.
 
+## Diagnose transcription differences (0.15.0)
+
+    python check.py --typography --document-guard --html-report hints.html sources.json demo.jsonl
+
+The optional flag includes explanations in JSON and adds hints to HTML. In Python use `verify(..., typography=True)` or `audit_answer(..., unicode_hints=True)`. The original RAG `typography=True` option retains its narrower behavior. Combine the new option with the checks you need. It does not activate Document Guard.
+
+| Hint | What to inspect |
+|---|---|
+| check_punctuation | Curly quotes, selected dashes or an ellipsis |
+| check_invisible | Soft hyphen, zero-width space, word joiner or U+FEFF |
+| check_width | Fullwidth ASCII such as Ａ１２ versus A12 |
+| check_digits | Decimal digits from different scripts |
+| check_forms | Selected ligatures, Roman numerals or the numero sign |
+| check_case | Unicode case folding, including some expansions |
+
+Only an absent literal is eligible. Each transformation runs separately in table order. The first possible substring explains a discrepancy but leaves the status at `missing_quote`. Check the original document, especially for amounts and identifiers. Similar text may belong to another passage. Mixed differences can go undetected. Enabling this feature may add several scans of the document for each absent quote.
+
 ## Check evidence in a RAG application (0.14.0)
 
 Run `python -m examples.rag_demo` from the checkout. The [example](examples/rag_demo.py) catches a local price used for international shipping. After installing the package, call the Python adapter directly:
@@ -227,7 +244,7 @@ Use `reason` for routing and `explanation` for display. The messages are fixed s
 | Status | Possible reasons |
 |---|---|
 | match | literal_match |
-| missing_quote | text_absent, numeric_boundary, word_boundary, quantity_boundary, monetary_boundary |
+| missing_quote | text_absent, numeric_boundary, word_boundary, quantity_boundary, monetary_boundary or an optional transcription hint listed above |
 | review_negation | adjacent_negation, context_marker |
 | review_context | draft_marker, competing_value |
 | unknown_source | unknown_source |
