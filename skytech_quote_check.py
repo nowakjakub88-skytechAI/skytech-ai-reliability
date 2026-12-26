@@ -418,6 +418,8 @@ def verify(sources, rows, strict_numbers=False, check_negation=False, *, whole_w
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-language", choices=("en", "pl"),
+                        help="HTML report language (default en). Polish includes a review plan")
     parser.add_argument("--html-report", type=Path, metavar="NEW.html",
                         help="Save a standalone offline report to a new HTML file")
     parser.add_argument("--review-conditions", action="store_true",
@@ -439,6 +441,8 @@ def main():
     parser.add_argument("sources", type=Path)
     parser.add_argument("quotes", type=Path)
     args = parser.parse_args()
+    if args.report_language and not args.html_report:
+        parser.error("--report-language requires --html-report")
     from contextlib import ExitStack
     with ExitStack() as stack:
         report = None

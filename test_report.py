@@ -51,3 +51,36 @@ class ReportTests(unittest.TestCase):
     def test_all_match(self):
         self.assertEqual(self.invoke(self.good, "--html-report", "audit.html").returncode, 0)
         self.assertIn("literal_match", self.target.read_text(encoding="utf-8"))
+
+    def test_pl_language_coverage(self):
+        import skytech_report as report
+        from skytech_quote_check import REASONS
+        self.assertEqual(REASONS.keys(), report.PL_ACTIONS.keys())
+        self.assertEqual(report.GROUPS.keys(), report.PL_STATUS.keys())
+        self.assertEqual(report.FILTERS.keys(), report.PL_FILTERS.keys())
+        self.assertEqual(set(report.FLAGS), report.PL_FLAGS.keys())
+
+    def test_pl_plan_preserves_json_and_privacy(self):
+        rows = (self.good + b'\n{"source":"SECRET_ID","quote":"approved"}\n'
+                b'{"source":"SECRET_ID","quote":"<script>SECRET</script>"}\nBAD')
+        before = self.invoke(rows, "--explain")
+        after = self.invoke(rows, "--explain", "--html-report", "audit.html", "--report-language", "pl")
+        self.assertEqual(after.returncode, 1)
+        self.assertEqual((before.stdout, before.stderr), (after.stdout, after.stderr))
+        html = self.target.read_text(encoding="utf-8")
+        for marker in ('lang="pl"', 'Do wyjaśnienia · 3 z 4', 'Decyzja człowieka',
+                       'Popraw dane', 'Przeczytaj pełne zdania', '#5</strong>', 'Błędy danych'):
+            self.assertIn(marker, html)
+        for marker in ("SECRET", "approved", "<script", "#2</strong>", "Quote audit"):
+            self.assertNotIn(marker, html)
+
+    def test_pl_zero_is_not_approval(self):
+        result = self.invoke(self.good, "--report-language", "pl", "--html-report", "audit.html")
+        self.assertEqual(result.returncode, 0)
+        html = self.target.read_text(encoding="utf-8")
+        self.assertIn('Do wyjaśnienia · 0 z 1', html)
+        self.assertIn('nie potwierdza prawdziwości', html)
+        self.assertNotIn('Popraw dane', html)
+
+    def test_language_needs_target(self):
+        self.assertEqual(self.invoke(self.good, "--report-language", "pl").returncode, 2)
