@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.18.1
+
+- Compare pasted quotes locally in the Polish demo. Highlight the first literal match, flag repeated hits and keep private input out of example reports. Improve control contrast and disabled states.
+
 ## 0.18.0
 
 - Add an optional text snapshot adapter for LangChain, LlamaIndex and Haystack. Check passage IDs and exact revision digests before auditing citations. No SDK dependencies in the checker.

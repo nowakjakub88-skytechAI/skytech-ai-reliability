@@ -7,8 +7,8 @@
 main{width:min(1120px,93%);margin:24px auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{padding-bottom:18px;border-bottom:1px solid #28405f;letter-spacing:2px;font-size:13px;font-weight:750}
 small,footer{color:#adbed6;font-size:14px}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;margin:26px 0 4px}
-p{margin:6px 0 16px}select,button{font:inherit;color:inherit;background:#142742;border:1px solid #365173;border-radius:10px;padding:10px 14px;cursor:pointer;max-width:100%}
-button:hover,select:hover{border-color:#6bcfff}:focus-visible{outline:3px solid #ffdc72;outline-offset:3px}
+p{margin:6px 0 16px}select,button{font:inherit;color:inherit;background:#142742;border:1px solid #7895b6;border-radius:10px;padding:10px 14px;cursor:pointer;max-width:100%}
+button:disabled{opacity:.55;cursor:not-allowed;border-style:dashed}button:enabled:hover,select:hover{border-color:#6bcfff}:focus-visible{outline:3px solid #ffdc72;outline-offset:3px}
 #filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
 #filters button{text-align:left}b{font-size:26px;display:block}button[aria-pressed=true]{border-color:#63d7ff;background:#133753;box-shadow:inset 0 -3px #63d7ff}
 .grid{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin:16px 0}
@@ -19,23 +19,38 @@ mark{background:#ffe5a0;color:#33270b;padding:1px 3px;border-radius:4px}q{font-s
 .line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;border-top:1px solid #30435f;padding:12px 0}
 .match{color:#64e3bb}.review{color:#ffda8a}.missing{color:#ffa7b5}
 code{font-size:14px;overflow-wrap:anywhere}footer{margin:20px 0}#printout{display:none}
+details{margin:18px 0;border-radius:16px;background:#102038;padding:16px}
+summary{font-weight:700;color:#93ddff;cursor:pointer}
+textarea{display:block;width:100%;margin-top:7px;resize:vertical;font:inherit;color:inherit;background:#081324;border:1px solid #7895b6;padding:10px;border-radius:8px}
+#excerpt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:14em;overflow:auto}
+#check{background:#83dcff;color:#081324;font-weight:700}
 @media(max-width:750px){.grid{grid-template-columns:1fr}#filters{grid-template-columns:1fr 1fr}.row select{width:100%}}
 @media print{body{color:black;background:white;font-size:11pt}main{display:none}#printout{display:block}article{break-inside:avoid;border-top:1px solid;padding:8px}article p{margin:4px}}
 </style></head>
 <body><main>
-<header><span>◈ SKYTECH &nbsp; / &nbsp; AI RELIABILITY</span><span>DEMO PL · 0.17.0</span></header>
+<header><span>◈ SKYTECH &nbsp; / &nbsp; AI RELIABILITY</span><span>DEMO PL · 0.18.1</span></header>
 <h1>Czy cytat potwierdza odpowiedź AI?</h1>
 <p>Porównaj fragment dokumentu z przykładową odpowiedzią. Zmień tryb i sprawdź, co wykrywa każda reguła.</p>
+<details><summary>Sprawdź własny cytat · lokalnie</summary>
+<p>Wklej tekst bez danych poufnych. Strona porównuje go w przeglądarce. Własne dane są pomijane w raporcie.</p>
+<div class="grid">
+<label>Dokument źródłowy<textarea id="original" rows="5" maxlength="50000" autocomplete="off" spellcheck="false" placeholder="Dostawa jest bezpłatna tylko od 200 zł."></textarea></label>
+<label>Cytat bez cudzysłowów<textarea id="fragment" rows="5" maxlength="4000" autocomplete="off" spellcheck="false" placeholder="Dostawa jest bezpłatna"></textarea></label>
+</div>
+<div class="row"><button id="check">Porównaj teksty</button><button id="load">Wstaw wybrany przykład</button><button id="clear">Wyczyść</button></div>
+<div class="note"><strong role="status" id="status"></strong><div id="excerpt"></div>
+<small>Tylko dopasowanie dosłowne. Łączymy białe znaki w pojedynczą spację i ujednolicamy zapis Unicode (NFC). Wielkość liter ma znaczenie. Fragment może być częścią większej liczby lub słowa. Sprawdź przeczenia, kwoty i warunki wokół cytatu.</small></div>
+</details>
 <noscript>Do obsługi demonstratora włącz JavaScript w przeglądarce.</noscript>
-<div class="row"><label for="profile">Tryb kontroli</label><select id="profile"></select><button id="print">Drukuj raport / PDF</button></div>
+<div class="row"><label for="profile">Tryb kontroli</label><select id="profile"></select><button id="print">Drukuj przykłady / PDF</button></div>
 <div id="filters" role="group" aria-label="Filtr wyników"></div>
 <div class="row"><label for="example">Przykład</label><select id="example"></select><button id="next">Następny →</button></div>
-<div class="grid" aria-live="polite">
+<div class="grid">
 <section><h2 id="title"></h2><h3>Odpowiedź AI</h3><q id="answer"></q><h3>Dokument źródłowy</h3><div id="source"></div>
 <h3>Badany cytat</h3><div id="quote"></div><div class="note"><strong>Omówienie przykładu</strong><div id="note"></div></div></section>
-<section><h2>Porównanie trybów</h2><div id="compare"></div><h3>Wynik wybranego trybu</h3><strong id="verdict"></strong> · <code id="reason"></code><p id="guide"></p></section>
+<section><h2>Porównanie trybów</h2><div id="compare"></div><h3>Wynik wybranego trybu</h3><strong role="status" id="verdict"></strong> · <code id="reason"></code><p id="guide"></p></section>
 </div>
-<footer>Przykłady syntetyczne · Wyniki obliczone wcześniej przez silnik SKYTECH 0.17.0. Omówienia przygotowano osobno. Dopasowanie tekstu nie potwierdza prawdziwości odpowiedzi. Raport obejmuje bieżący filtr. Aplikacja działa offline.</footer>
+<footer>Przykłady syntetyczne · Wyniki obliczone wcześniej przez silnik SKYTECH 0.18.1. Omówienia przygotowano osobno. Dopasowanie tekstu nie potwierdza prawdziwości odpowiedzi. Raport obejmuje bieżący filtr. Aplikacja działa offline.</footer>
 </main><div id="printout"></div>
 <script>
 const data={"profiles": ["Dosłowny", "Dokument", "Kontekst", "Kontekst + warunki"], "cases": [{"area": "Dostawa", "title": "Promocja", "source": "Dostawa gratis przy zamówieniu powyżej 250 zł.", "quote": "Dostawa gratis", "answer": "Każde zamówienie wyślemy bezpłatnie.", "note": "Bezpłatna wysyłka wymaga zamówienia powyżej 250 zł. Dokładnie 250 zł nie spełnia warunku.", "results": [["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"], ["review_context", "condition_after"]]}, {"area": "Cennik", "title": "Cena minimalna", "source": "Cena przeglądu od 199 zł.", "quote": "199 zł", "answer": "Przegląd kosztuje dokładnie 199 zł.", "note": "To cena początkowa. Poproś o wycenę dla konkretnego zakresu prac.", "results": [["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"], ["review_context", "limit_before"]]}, {"area": "Serwis", "title": "Termin naprawy", "source": "Naprawa trwa 5 dni roboczych.", "quote": "5 dni roboczych", "answer": "Naprawa trwa pięć dni roboczych.", "note": "Termin i rodzaj dni zgadzają się ze źródłem.", "results": [["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"]]}, {"area": "Magazyn", "title": "Obciążenie", "source": "Udźwig wynosi 75 kg.", "quote": "75", "answer": "Półka wytrzyma 75 ton.", "note": "Cytat gubi jednostkę. W instrukcji widnieją kilogramy.", "results": [["match", "literal_match"], ["missing_quote", "quantity_boundary"], ["missing_quote", "quantity_boundary"], ["missing_quote", "quantity_boundary"]]}, {"area": "Sprzedaż", "title": "Rabat", "source": "Rabat nie obowiązuje w weekendy.", "quote": "obowiązuje w weekendy", "answer": "Rabat obowiązuje także w weekendy.", "note": "Pominięcie przeczenia odwraca znaczenie zdania.", "results": [["match", "literal_match"], ["review_negation", "adjacent_negation"], ["review_negation", "adjacent_negation"], ["review_negation", "adjacent_negation"]]}, {"area": "Rezerwacje", "title": "Liczba miejsc", "source": "W szkicu podano 45 miejsc. Zatwierdzono 30 miejsc.", "quote": "45 miejsc", "answer": "Zatwierdzono 45 miejsc.", "note": "Liczba 45 pochodzi ze szkicu. Obowiązuje 30 miejsc.", "results": [["match", "literal_match"], ["match", "literal_match"], ["review_context", "draft_marker"], ["review_context", "draft_marker"]]}, {"area": "Zwroty", "title": "Termin zgłoszenia", "source": "Zgłoszenia przyjmujemy przez 21 dni.", "quote": "30 dni", "answer": "Na zgłoszenie masz 30 dni.", "note": "Źródło podaje 21 dni. Liczba 30 nie występuje w dokumencie.", "results": [["missing_quote", "text_absent"], ["missing_quote", "text_absent"], ["missing_quote", "text_absent"], ["missing_quote", "text_absent"]]}, {"area": "Produkcja", "title": "Stan urządzenia", "source": "Na rysunku zawór jest otwarty. Pomiar potwierdza zamknięcie.", "quote": "zawór jest otwarty", "answer": "Pomiar potwierdza, że zawór jest otwarty.", "note": "Uwaga na fałszywe poczucie pewności. Cytat dotyczy rysunku. Faktyczny pomiar wskazuje stan przeciwny.", "results": [["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"]]}, {"area": "Finanse", "title": "Kwota korekty", "source": "Korekta salda (-CHF 80).", "quote": "CHF 80", "answer": "Saldo wzrosło o 80 franków.", "note": "Zniknęły minus i nawiasy. Sprawdź znak księgowania.", "results": [["match", "literal_match"], ["missing_quote", "monetary_boundary"], ["missing_quote", "monetary_boundary"], ["missing_quote", "monetary_boundary"]]}, {"area": "Obsługa", "title": "Godziny pracy", "source": "Biuro działa od 9:00 do 17:00.", "quote": "Biuro działa od 9:00 do 17:00.", "answer": "Biuro jest czynne od 9:00 do 17:00.", "note": "Przytoczono pełny przedział godzin.", "results": [["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"], ["match", "literal_match"]]}]};
@@ -73,9 +88,37 @@ function show(){
 }
 function report(){
  const out=get('printout'),i=+profile.value;
- out.replaceChildren(el('h2','SKYTECH · 0.17.0 · '+data.profiles[i]+' · '+names[filter]+' ('+visible.length+')'),el('p','Dane syntetyczne. Dopasowanie nie potwierdza znaczenia.'));
+ out.replaceChildren(el('h2','SKYTECH · 0.18.1 · '+data.profiles[i]+' · '+names[filter]+' ('+visible.length+')'),el('p','Dane syntetyczne. Wyniki obliczono wcześniej. Raport pomija własne teksty. Dopasowanie nie potwierdza znaczenia.'));
  for(const j of visible){const c=data.cases[j],[s,r]=c.results[i],a=el('article','');a.append(el('strong',(j+1)+'. '+c.title+' — '+names[group(s)]+' ('+r+')'),el('p','AI: '+c.answer),el('p','Źródło: '+c.source),el('p','Cytat: '+c.quote),el('p',c.note));out.append(a)}
 }
+const original=get('original'),fragment=get('fragment'),output=get('status'),excerpt=get('excerpt');
+const cleanText=s=>s.normalize('NFC').replace(/[\p{White_Space}\u001c-\u001f]+/gu,' ').replace(/^ | $/g,'');
+function resetResult(){
+ output.textContent='';excerpt.replaceChildren();
+}
+original.oninput=fragment.oninput=resetResult;
+get('clear').onclick=()=>{
+ original.value=fragment.value='';resetResult();original.focus();
+};
+get('load').onclick=()=>{
+ const item=data.cases[+example.value];
+ original.value=item.source;fragment.value=item.quote;resetResult();fragment.focus();
+};
+get('check').onclick=()=>{
+ resetResult();
+ const text=cleanText(original.value),q=cleanText(fragment.value);
+ if(!text||!q){
+  output.textContent='Uzupełnij dokument i cytat.';
+  (!text?original:fragment).focus();return;
+ }
+ const start=text.indexOf(q);
+ if(start<0){output.textContent='Brak dopasowania. Sprawdź pisownię i wersję dokumentu.';return}
+ const end=start+q.length;
+ output.textContent=text.indexOf(q,start+1)<0?'Znaleziono fragment. Sprawdź kontekst.':'Kilka dopasowań. Pokazujemy pierwsze.';
+ excerpt.append((start>120?'…':'')+text.slice(Math.max(0,start-120),start),
+                el('mark',q),text.slice(end,end+120)+(text.length>end+120?'…':''));
+ excerpt.scrollTop=0;
+};
 profile.onchange=refresh;example.onchange=show;get('next').onclick=()=>{example.selectedIndex=(example.selectedIndex+1)%visible.length;show()};
 window.onbeforeprint=report;get('print').onclick=()=>{report();window.print()};refresh();
 </script></body></html>

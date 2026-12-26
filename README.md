@@ -38,6 +38,8 @@ Expected decisions are manual_review for the literal quote and hold for the alte
 
 Download [SKYTECH_Demo_PL.html](demo/SKYTECH_Demo_PL.html) and open it locally with JavaScript enabled. Compare ten fictional examples under four profiles, filter the outcomes and print the selection. Example 8 shows a misleading claim with a literal match. No external requests or model keys are needed.
 
+Open **Sprawdź własny cytat** to compare pasted text locally. This separate literal search folds whitespace and normalizes NFC, preserves case and shows the first hit in context. It can match part of a word or number. It does not evaluate meaning or apply the four profiles. Pasted content is excluded from print. Use non-sensitive text.
+
 The demo embeds decisions computed by the Python checker. Explanatory notes are authored separately. It cannot analyze uploaded documents. Run `python demo/build.py` from the checkout to regenerate the page after changing the engine or examples.
 
 ## Try it with Python 3.10+

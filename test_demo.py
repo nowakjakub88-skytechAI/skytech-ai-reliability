@@ -36,6 +36,22 @@ class DemoTests(unittest.TestCase):
             get('btn-'+k).click();check(example.options.length===n);
             window.onbeforeprint();check(document.querySelectorAll('article').length===n);
           }
+          document.querySelector('details').open=true;
+          const enter=(s,q)=>{
+            original.value=s;fragment.value=q;get('check').click();
+            return output.textContent;
+          };
+          check(enter('  ','x').startsWith('Uzupełnij'));
+          check(enter('Cena 19 zł','Cena 9 zł').startsWith('Brak'));
+          check(enter('A','a').startsWith('Brak'));
+          check(enter('e'+String.fromCharCode(769)+'   zł','é zł').startsWith('Znaleziono'));
+          check(enter('aaa','aa').startsWith('Kilka'));
+          check(enter('tylko <img> prywatne','<img>').startsWith('Znaleziono'));
+          check(!excerpt.querySelector('img') && excerpt.querySelector('mark').textContent==='<img>');
+          window.onbeforeprint();check(!get('printout').textContent.includes('prywatne'));
+          fragment.dispatchEvent(new Event('input'));check(!output.textContent&&!excerpt.textContent);
+          get('load').click();check(original.value===data.cases[+example.value].source);
+          get('clear').click();check(!original.value&&!fragment.value&&document.activeElement===original);
           document.body.dataset.test='passed';
         })()
         </script>"""
