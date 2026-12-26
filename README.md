@@ -2,6 +2,14 @@
 
 Check whether a quotation from a retrieval-augmented generation (RAG) pipeline occurs in the document it cites. Offline Python CLI with no dependencies, API calls or model downloads.
 
+## First report · Python 3.10+
+
+[Polska instrukcja dla Windows, Linux i macOS](START_PL.md)
+
+From an extracted checkout, run `python check.py --demo trial`. Already installed? Run `skytech-quote-check --demo trial` from any writable folder. Open `trial/raport.html` locally. Use a new directory each time.
+
+The standalone demo creates synthetic sources.json, quotes.jsonl, results.jsonl and a Polish report. It exits 0 when all four expected statuses are reproduced, including three intentional flags. Regular audits still exit 1 for flagged rows. Exit 2 means failure and may leave an incomplete demo folder. Use `--version` to check your installation.
+
 ## Connect retrieved passages (0.18.0)
 
 Use the optional Python adapter after retrieval and reranking. It needs no SDK imports. Your application supplies trusted framework objects and an independent mapping of versioned passage IDs to lowercase SHA-256 digests of the original UTF-8 text. Select the authorized passages for this request before calling the adapter.
@@ -175,7 +183,7 @@ From the repository root in an activated virtual environment:
     skytech-quote-check --help
     skytech-quote-check --strict-numbers --check-negation sources.json demo.jsonl
 
-Installation may download build tools. Runtime is offline. The sample files live in the repository. Pass paths to your own files when working elsewhere. To install on a disconnected machine, build a wheel first with python -m pip wheel --no-deps . -w dist and transfer the wheel. Install it with python -m pip install --no-index --no-deps followed by the wheel path.
+Installation may download build tools. Runtime is offline. The existing sources.json and demo.jsonl examples live in the repository. The standalone --demo command needs no checkout. Pass paths to your own files when working elsewhere. To install on a disconnected machine, build a wheel first with python -m pip wheel --no-deps . -w dist and transfer the wheel. Install it with python -m pip install --no-index --no-deps followed by the wheel path.
 
 ## Use your own data
 

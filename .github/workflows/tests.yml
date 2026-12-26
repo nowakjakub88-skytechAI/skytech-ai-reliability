@@ -26,7 +26,12 @@ jobs:
         if: hashFiles('pyproject.toml') != ''
         run: |
           python -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
           skytech-quote-check --help
+          skytech-quote-check --version
+          skytech-quote-check --demo "first run"
+          test -s "first run/raport.html"
+          test "$(wc -l < 'first run/results.jsonl')" -eq 4
       - name: Exercise local composite action
         id: quotes
         uses: ./
@@ -73,3 +78,23 @@ jobs:
           FRAMEWORK: ${{ matrix.framework }}
           HAYSTACK_TELEMETRY_ENABLED: 'false'
         run: python -I examples/framework_check.py "$FRAMEWORK"
+  windows-demo:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v test_first_run
+      - name: Run installed demo outside checkout
+        shell: pwsh
+        run: |
+          python -m pip install --no-deps .
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Set-Location $env:RUNNER_TEMP
+          skytech-quote-check --demo "first run"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (!(Test-Path "first run/raport.html")) { exit 1 }

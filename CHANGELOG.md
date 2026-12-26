@@ -2,6 +2,10 @@
 
 These are development milestones. Check GitHub Releases for published artifacts.
 
+## 0.21.0
+
+- Run a self-contained offline first audit with --demo NEW_DIRECTORY and check the CLI version with --version. Add a Polish walkthrough and installed-package checks outside the checkout.
+
 ## 0.20.0
 
 - Add an optional offline Polish HTML review plan with counts, next steps and human decision guidance. Keep original text out of reports and preserve JSONL output.
