@@ -2,6 +2,38 @@
 
 Check whether a quotation from a retrieval-augmented generation (RAG) pipeline occurs in the document it cites. Offline Python CLI with no dependencies, API calls or model downloads.
 
+## Connect retrieved passages (0.18.0)
+
+Use the optional Python adapter after retrieval and reranking. It needs no SDK imports. Your application supplies trusted framework objects and an independent mapping of versioned passage IDs to lowercase SHA-256 digests of the original UTF-8 text. Select the authorized passages for this request before calling the adapter.
+
+| framework | Object | ID and text |
+|---|---|---|
+| langchain | Document | id, page_content |
+| llamaindex | TextNode or NodeWithScore wrapping it | node_id, text |
+| haystack | Text Document | id, content |
+
+```python
+from skytech_adapters import snapshot
+from skytech_rag import audit_answer
+
+def check_delivery(retrieved, trusted_manifest, citations):
+    chunks = snapshot(retrieved, framework="langchain", trusted=trusted_manifest)
+    plan = [{"id": "price", "allowed": ["store-v2-paragraph-4"]}]
+    return audit_answer(chunks, plan, citations, review_conditions=True)
+```
+
+In a live pipeline, capture the snapshot **before** generation, use the same passages for generation and keep the evidence separate from model output. Use stable IDs assigned by your application. Build the manifest at ingestion from approved originals. Computing it from the objects under test would defeat revision checking. The exact passage set must match the manifest. Extra, missing, duplicate or changed passages raise ValueError. Stop on errors. Metadata, scores and embeddings are ignored. Whitespace changes affect the digest. A digest alone cannot establish provenance, access rights or claim truth.
+
+See [the runnable example](examples/framework_check.py). In a fresh Python 3.12 environment with the checker installed, install one SDK and run the matching command. These are isolated compatibility fixtures, not a recommendation to downgrade an existing application.
+
+| SDK fixture | Command |
+|---|---|
+| langchain-core==1.2.11 | python examples/framework_check.py langchain |
+| llama-index-core==0.14.12 | python examples/framework_check.py llamaindex |
+| haystack-ai==2.21.0 | python examples/framework_check.py haystack |
+
+Expected decisions are manual_review for the literal quote and hold for the altered amount. The example uses native objects without calling a model or vector database.
+
 ## Interactive Polish demo
 
 Download [SKYTECH_Demo_PL.html](demo/SKYTECH_Demo_PL.html) and open it locally with JavaScript enabled. Compare ten fictional examples under four profiles, filter the outcomes and print the selection. Example 8 shows a misleading claim with a literal match. No external requests or model keys are needed.
