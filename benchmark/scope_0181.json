@@ -1,0 +1,459 @@
+{
+  "data_sha256": "5af58c71d2360eb285f04dcee8791632cbbd93698500a114ab4f2b7e6d971291",
+  "engine_sha256": "7c5d5677a24724a6895aad0ff092934543ef13b71b09170af137140c8dcbda5e",
+  "profiles": {
+    "conditions": {
+      "EN": {
+        "rows": {
+          "E01/contradicted": [
+            "review_context",
+            "condition_after"
+          ],
+          "E01/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E02/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E02/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E03/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E03/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E04/contradicted": [
+            "review_context",
+            "limit_before"
+          ],
+          "E04/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E05/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E05/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E06/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E06/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E07/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E07/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E08/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E08/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E09/contradicted": [
+            "review_context",
+            "condition_after"
+          ],
+          "E09/supported": [
+            "review_context",
+            "condition_after"
+          ],
+          "E10/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E10/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E11/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E11/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E12/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E12/supported": [
+            "match",
+            "literal_match"
+          ]
+        },
+        "totals": {
+          "contradicted": {
+            "blocked": 0,
+            "match": 9,
+            "review": 3
+          },
+          "supported": {
+            "blocked": 0,
+            "match": 11,
+            "review": 1
+          }
+        }
+      },
+      "PL": {
+        "rows": {
+          "P01/contradicted": [
+            "review_context",
+            "condition_after"
+          ],
+          "P01/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P02/contradicted": [
+            "review_context",
+            "limit_before"
+          ],
+          "P02/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P03/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P03/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P04/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P04/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P05/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P05/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P06/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P06/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P07/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P07/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P08/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P08/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P09/contradicted": [
+            "review_context",
+            "condition_after"
+          ],
+          "P09/supported": [
+            "review_context",
+            "condition_after"
+          ],
+          "P10/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P10/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P11/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P11/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P12/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P12/supported": [
+            "match",
+            "literal_match"
+          ]
+        },
+        "totals": {
+          "contradicted": {
+            "blocked": 0,
+            "match": 9,
+            "review": 3
+          },
+          "supported": {
+            "blocked": 0,
+            "match": 11,
+            "review": 1
+          }
+        }
+      }
+    },
+    "document": {
+      "EN": {
+        "rows": {
+          "E01/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E01/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E02/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E02/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E03/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E03/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E04/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E04/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E05/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E05/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E06/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E06/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E07/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E07/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E08/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E08/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E09/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E09/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E10/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E10/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E11/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E11/supported": [
+            "match",
+            "literal_match"
+          ],
+          "E12/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "E12/supported": [
+            "match",
+            "literal_match"
+          ]
+        },
+        "totals": {
+          "contradicted": {
+            "blocked": 0,
+            "match": 12,
+            "review": 0
+          },
+          "supported": {
+            "blocked": 0,
+            "match": 12,
+            "review": 0
+          }
+        }
+      },
+      "PL": {
+        "rows": {
+          "P01/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P01/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P02/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P02/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P03/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P03/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P04/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P04/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P05/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P05/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P06/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P06/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P07/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P07/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P08/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P08/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P09/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P09/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P10/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P10/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P11/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P11/supported": [
+            "match",
+            "literal_match"
+          ],
+          "P12/contradicted": [
+            "match",
+            "literal_match"
+          ],
+          "P12/supported": [
+            "match",
+            "literal_match"
+          ]
+        },
+        "totals": {
+          "contradicted": {
+            "blocked": 0,
+            "match": 12,
+            "review": 0
+          },
+          "supported": {
+            "blocked": 0,
+            "match": 12,
+            "review": 0
+          }
+        }
+      }
+    }
+  },
+  "runner_sha256": "342dbba0d377029be253a894a2a64d589817985601bacdae0397fd928facaed2"
+}

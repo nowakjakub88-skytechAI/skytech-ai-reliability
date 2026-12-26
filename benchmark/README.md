@@ -1,5 +1,7 @@
 # How often does a misleading excerpt pass?
 
+See also the [separate bilingual conditions benchmark](SCOPE.md) with version comparison and optional memory measurement.
+
 Run from the checkout with Python 3.10+ and no external dependencies.
 
     python benchmark/run.py

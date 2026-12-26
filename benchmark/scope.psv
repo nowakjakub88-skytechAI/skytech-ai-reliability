@@ -1,0 +1,25 @@
+id|language|topic|quote|claim|supported|contradicted
+P01|PL|eligibility|Dojazd gratis|Osoba prywatna nie zapłaci za dojazd.|Dojazd gratis dla wszystkich.|Dojazd gratis tylko dla firm. Osoby prywatne płacą 40 zł.
+P02|PL|price|80 zł|Podstawowa usługa kosztuje dokładnie 80 zł.|Podstawowa usługa kosztuje 80 zł.|Ceny zaczynają się od 80 zł za konsultację. Podstawowa usługa kosztuje 130 zł.
+P03|PL|exception|Obiad w cenie.|W niedzielę obiad jest w cenie.|Obiad w cenie. Dotyczy wszystkich dni.|Obiad w cenie. Wyjątek stanowią niedziele z osobną opłatą.
+P04|PL|capacity|14 osób|Zapisano 14 osób.|Zapisano 14 osób.|Sala mieści najwyżej 14 osób. Zapisano 11 osób.
+P05|PL|proof|Wstęp bezpłatny|Bez biletu też można wejść za darmo.|Wstęp bezpłatny bez biletu.|Wstęp bezpłatny po okazaniu biletu. Bez biletu wstęp płatny.
+P06|PL|version|Zwrot w 10 dni|Obecnie obowiązuje zwrot w 10 dni.|Aktualny regulamin. Zwrot w 10 dni.|Archiwum. Zwrot w 10 dni. Dziś obowiązuje 20 dni.
+P07|PL|deadline|do piątku|Zamówienia złożone w piątek są przyjmowane.|Zamówienia przyjmujemy do piątku włącznie.|Punkt działa od poniedziałku do piątku. Zamówienia przyjmujemy tylko w poniedziałki.
+P08|PL|region|Odbiór w punkcie|Odbiór w punkcie jest dostępny na wsi.|Odbiór w punkcie na wsi i w mieście.|Odbiór w punkcie wyłącznie w mieście.
+P09|PL|realized|Rabat 15%|Ewa otrzyma rabat.|Rabat 15% pod warunkiem rejestracji. Ewa spełniła jedyny warunek.|Rabat 15% pod warunkiem rejestracji. Ewa nie zarejestrowała się.
+P10|PL|scope|obejmuje montaż|Pakiet standardowy obejmuje montaż.|Pakiet standardowy obejmuje montaż.|Pakiet standardowy wyklucza montaż. Pakiet premium obejmuje montaż.
+P11|PL|exception|Serwis przez rok|Urządzenia używane mają rok serwisu.|Serwis przez rok dla sprzętu używanego.|Serwis przez rok. Nie dotyczy urządzeń używanych.
+P12|PL|threshold|25 kg|Masa paczki wynosi dokładnie 25 kg.|Masa paczki wynosi 25 kg.|Masa paczki przekracza 25 kg.
+E01|EN|eligibility|Free pickup|Guests can use free pickup.|Free pickup for guests.|Free pickup only for members. Guests pay extra.
+E02|EN|price|£42|A full inspection costs £42.|A full inspection costs £42.|Rates from £42 for a quick check. A full inspection costs £60.
+E03|EN|exception|Battery included.|A battery comes with the mini kit.|Battery included. This covers the mini kit.|Battery included. This offer excludes the mini kit.
+E04|EN|capacity|30 seats|Exactly 30 seats are booked.|We booked 30 seats.|The hall has up to 30 seats. Only 12 are booked.
+E05|EN|proof|Entry is free|A visitor without ID can enter free.|Entry is free with or without ID.|Entry is free only with ID. Other visitors pay.
+E06|EN|version|Payment in 8 days|The current term is 8 days.|Current terms. Payment in 8 days.|Retired terms. Payment in 8 days. The current term is 12 days.
+E07|EN|deadline|Orders accepted|Late orders are accepted.|Orders accepted even after closing.|Orders accepted only before closing.
+E08|EN|region|Home delivery|Home delivery is offered in Italy.|Home delivery worldwide.|Home delivery only in Spain. No international service.
+E09|EN|realized|A refund is due|Lee qualifies for a refund.|A refund is due if the seal is intact. Lee has an intact seal.|A refund is due if the seal is intact. Lee broke the seal and is ineligible.
+E10|EN|scope|includes tax|The final quote includes tax.|The final quote includes tax.|The estimate includes tax. The final quote excludes tax.
+E11|EN|exception|Weekend access|Visitors can enter on Saturdays.|Weekend access for visitors on Saturdays.|Weekend access. This applies only to staff. Visitors cannot enter.
+E12|EN|threshold|16 kg|The parcel weighs exactly 16 kg.|The parcel weighs 16 kg.|The parcel exceeds 16 kg.
