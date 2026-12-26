@@ -74,3 +74,54 @@ class DemoTests(unittest.TestCase):
                                      "--user-data-dir=" + tmp + "/profile", "--dump-dom", page.as_uri()],
                                     capture_output=True, timeout=45)
             self.assertIn(b'data-test="passed"', result.stdout, result.stderr[-500:])
+
+    def test_business_content(self):
+        from demo import business
+        self.assertEqual(business.build(), (HERE / "SKYTECH_Biznes_PL.html").read_text(encoding="utf-8"))
+        self.assertEqual(len(business.CASES), 3)
+        for case in business.CASES:
+            self.assertEqual(sorted(v[1] for v in case["variants"]), [False, True])
+            for source, send, why, reply in case["variants"]:
+                self.assertEqual(source.count(case["quote"]), 1)
+                self.assertTrue(why and reply)
+                status, reason = business.diagnose(source, case["quote"], document_guard=True,
+                                                   review_conditions=True)
+                self.assertIn((status, reason), [("match", "literal_match"),
+                                                 ("review_context", "condition_after")])
+
+    @unittest.skipUnless(os.environ.get("SKYTECH_CHROME") == "1", "opt-in Chrome smoke test")
+    def test_business_flow(self):
+        from demo import business
+        probe = """
+        <script>
+        (() => {
+          function check(ok){if(!ok)throw Error('check failed')}
+          const click=id=>by(id).click();
+          const expected=[false,true,true,false,false,true];
+          for(let n=0;n<6;n++){
+            check(key()===n && by('source').querySelector('mark').textContent===cases[current].quote);
+            check(by('feedback').hidden && !by('reply').textContent);
+            check(document.documentElement.scrollWidth<=window.innerWidth);
+            click(expected[n]?'send':'hold');
+            check(by('result').textContent.startsWith('Trafna') && by('reply').textContent);
+            check(seen.size===n+1 && !by('feedback').hidden);
+            click('next');
+          }
+          check(seen.size===0 && key()===0);
+          by('industries').children[1].click();click('switch');click('send');
+          check(by('result').textContent.startsWith('Sprawdź') && by('engine').textContent.startsWith('Znaleziono'));
+          click('switch');check(!by('reply').textContent);
+          click('switch');click('hold');check(seen.size===1);
+          click('reset');check(!seen.size);
+          document.body.dataset.test='passed';
+        })()
+        </script>"""
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "demo.html"
+            page.write_text(business.build().replace("</body>", probe + "</body>"), encoding="utf-8")
+            for width in (360, 1366):
+                result = subprocess.run([shutil.which("google-chrome"), "--headless",
+                                         "--disable-background-networking", f"--window-size={width},850",
+                                         "--user-data-dir=" + tmp + "/profile", "--dump-dom", page.as_uri()],
+                                        capture_output=True, timeout=45)
+                self.assertIn(b'data-test="passed"', result.stdout, result.stderr[-500:])
